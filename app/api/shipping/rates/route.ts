@@ -1,17 +1,53 @@
 // app/api/shipping/rates/route.ts
 //
-// Endpoint ini dipanggil dari halaman checkout (Tahap 7 nanti) dengan
-// body: { addressId, sellerId, items: [{ name, value, weight, quantity }] }
+// Dipanggil dari halaman checkout dengan body:
+// { addressId, sellerId, items: [{ name, value, weight, quantity }] }
 //
-// Kenapa perlu sellerId juga, bukan cuma addressId? Karena cart bisa berisi
-// produk dari BEBERAPA toko sekaligus, dan tiap toko punya lokasi asal
-// (dan ongkir) yang beda. Ongkir dihitung PER TOKO, bukan sekali untuk
-// seluruh cart — ini pola standar marketplace multi-seller.
+// Ongkir dihitung PER TOKO (cart bisa berisi produk dari banyak toko).
+//
+// Strategi: coba Biteship (ongkir asli) dulu. Kalau gagal — misal saldo
+// Biteship habis, API down, atau toko belum isi kode pos — jangan bikin
+// checkout buntu: kembalikan ONGKIR ESTIMASI dengan penanda estimated: true
+// supaya UI bisa memberi label yang jujur ke pembeli.
 
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { getShippingRates, type ShippingItem } from "@/lib/biteship";
+import { getShippingRates, type ShippingItem, type CourierRate } from "@/lib/biteship";
+
+type RateWithFlag = CourierRate & { estimated?: boolean };
+
+// Tarif estimasi: dasar per kg, beda untuk satu kota vs antar kota.
+// Angka ini perkiraan kasar — bukan tarif resmi kurir manapun.
+function estimateRates(
+  items: ShippingItem[],
+  sameCity: boolean
+): RateWithFlag[] {
+  const totalGrams = items.reduce((sum, i) => sum + i.weight * i.quantity, 0);
+  const kg = Math.max(1, Math.ceil(totalGrams / 1000));
+
+  const perKg = sameCity ? 8000 : 14000;
+  const base = sameCity ? 4000 : 6000;
+
+  const make = (
+    courier: string,
+    service: string,
+    duration: string,
+    factor: number
+  ): RateWithFlag => ({
+    courier_name: courier,
+    courier_service_name: service,
+    duration,
+    price: Math.round((base + perKg * kg) * factor / 500) * 500,
+    estimated: true,
+  });
+
+  return [
+    make("jne", "Reguler (estimasi)", sameCity ? "1-2 hari" : "2-4 hari", 1),
+    make("jnt", "Ekonomi (estimasi)", sameCity ? "1-3 hari" : "3-5 hari", 0.9),
+    make("sicepat", "Best (estimasi)", sameCity ? "1 hari" : "1-2 hari", 1.4),
+  ];
+}
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -29,7 +65,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Data tidak lengkap" }, { status: 400 });
   }
 
-  // Ambil alamat tujuan (pastikan itu benar-benar milik user yang login)
   const address = await prisma.address.findFirst({
     where: { id: addressId, userId: session.user.id },
   });
@@ -37,13 +72,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Alamat tidak ditemukan" }, { status: 404 });
   }
 
-  // Ambil alamat asal (toko seller)
   const seller = await prisma.seller.findUnique({ where: { id: sellerId } });
-  if (!seller?.storePostalCode) {
-    return NextResponse.json(
-      { error: "Toko ini belum melengkapi alamat pengiriman" },
-      { status: 400 }
-    );
+  if (!seller) {
+    return NextResponse.json({ error: "Toko tidak ditemukan" }, { status: 404 });
+  }
+
+  const sameCity =
+    !!seller.storeCity &&
+    seller.storeCity.trim().toLowerCase() === address.city.trim().toLowerCase();
+
+  // Toko belum isi kode pos → tidak bisa panggil Biteship, langsung estimasi
+  if (!seller.storePostalCode) {
+    console.warn(`Seller ${sellerId} belum punya kode pos, pakai ongkir estimasi`);
+    return NextResponse.json(estimateRates(items, sameCity));
   }
 
   try {
@@ -52,11 +93,15 @@ export async function POST(request: Request) {
       destinationPostalCode: address.postalCode,
       items,
     });
+
+    if (!rates || rates.length === 0) {
+      return NextResponse.json(estimateRates(items, sameCity));
+    }
     return NextResponse.json(rates);
   } catch (error) {
-    return NextResponse.json(
-      { error: (error as Error).message },
-      { status: 502 }
-    );
+    // Penyebab umum: saldo Biteship habis, API key salah, atau layanan down.
+    // Detail error di-log di server, pembeli tetap dapat opsi estimasi.
+    console.error("Biteship gagal, pakai ongkir estimasi:", (error as Error).message);
+    return NextResponse.json(estimateRates(items, sameCity));
   }
 }
