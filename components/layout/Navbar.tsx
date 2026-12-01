@@ -4,8 +4,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSession, signOut } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { useCartStore } from "@/store/cart.store";
+import { logoutToHome } from "@/lib/auth-client";
 import {
   ShoppingBag,
   Heart,
@@ -197,7 +198,7 @@ export function Navbar() {
 
                     <hr className="divider-dash" style={{ margin: "4px 0" }} />
                     <button
-                      onClick={() => signOut({ redirectTo: "/" })}
+                      onClick={logoutToHome}
                       className="flex w-full items-center gap-2 px-4 py-2 text-left text-[13px]"
                       style={{ color: "var(--stamp-red)" }}
                     >
