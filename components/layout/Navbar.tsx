@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useCartStore } from "@/store/cart.store";
-import { ShoppingBag, Heart, ChevronDown, LayoutDashboard, LogOut } from "lucide-react";
+import { ShoppingBag, Heart, Bell, ChevronDown, LayoutDashboard, LogOut } from "lucide-react";
 
 export function Navbar() {
   const { data: session } = useSession();
@@ -15,6 +15,7 @@ export function Navbar() {
   const fetchCart = useCartStore((state) => state.fetchCart);
 
   const [profileOpen, setProfileOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Navbar cuma "menunggu" di halaman BERANDA saat pertama kali dibuka —
@@ -47,6 +48,17 @@ export function Navbar() {
     if (session?.user) fetchCart();
   }, [session?.user, fetchCart]);
 
+  // Jumlah notifikasi belum dibaca; dimuat ulang tiap pindah halaman supaya
+  // badge langsung hilang setelah user membuka halaman notifikasi.
+  useEffect(() => {
+    if (!session?.user) return;
+    async function loadUnread() {
+      const res = await fetch("/api/notifications");
+      if (res.ok) setUnread((await res.json()).unread);
+    }
+    loadUnread();
+  }, [session?.user, pathname]);
+
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -71,11 +83,8 @@ export function Navbar() {
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-8">
         <Link href="/" className="wordmark text-base sm:text-xl">
-          <span className="mark">R</span>
-          <span>
-            R.O.X.
-            <small className="hidden sm:block">MARKETPLACE FASHION</small>
-          </span>
+          R.O.X.
+          <small className="hidden sm:block">MARKETPLACE FASHION</small>
         </Link>
 
         <nav className="flex items-center gap-3 sm:gap-5">
@@ -91,6 +100,11 @@ export function Navbar() {
             <>
               <Link href="/wishlist" className="icon-btn" aria-label="Wishlist">
                 <Heart className="h-4.5 w-4.5" strokeWidth={1.8} />
+              </Link>
+
+              <Link href="/notifications" className="icon-btn" aria-label="Notifikasi">
+                <Bell className="h-4.5 w-4.5" strokeWidth={1.8} />
+                {unread > 0 && <span className="badge-dot">{unread > 9 ? "9+" : unread}</span>}
               </Link>
 
               <Link href="/cart" className="icon-btn" aria-label="Keranjang">
@@ -110,25 +124,24 @@ export function Navbar() {
 
                 {profileOpen && (
                   <div
-                    className="absolute right-0 top-11 w-52 overflow-hidden py-1"
+                    className="absolute right-0 top-10 w-48 py-1"
                     style={{
                       background: "var(--paper)",
                       border: "1px solid var(--line)",
-                      borderRadius: "6px",
-                      boxShadow: "var(--shadow-lg)",
-                      animation: "menuIn 0.15s var(--ease-out)",
+                      borderRadius: "4px",
+                      boxShadow: "0 8px 24px -8px rgba(0,0,0,0.2)",
                     }}
                   >
                     <Link
                       href="/profile"
-                      className="block px-4 py-2.5 text-[13px] font-medium transition-colors hover:bg-black/5"
+                      className="block px-4 py-2 text-[13px] hover:bg-black/5"
                       onClick={() => setProfileOpen(false)}
                     >
                       Profil Saya
                     </Link>
                     <Link
                       href="/orders"
-                      className="block px-4 py-2.5 text-[13px] font-medium transition-colors hover:bg-black/5"
+                      className="block px-4 py-2 text-[13px] hover:bg-black/5"
                       onClick={() => setProfileOpen(false)}
                     >
                       Pesanan Saya
@@ -139,7 +152,7 @@ export function Navbar() {
                         <hr className="divider-dash" style={{ margin: "4px 0" }} />
                         <Link
                           href="/dashboard"
-                          className="flex items-center gap-2 px-4 py-2.5 text-[13px] font-medium transition-colors hover:bg-black/5"
+                          className="flex items-center gap-2 px-4 py-2 text-[13px] hover:bg-black/5"
                           onClick={() => setProfileOpen(false)}
                         >
                           <LayoutDashboard className="h-3.5 w-3.5" />
@@ -147,7 +160,7 @@ export function Navbar() {
                         </Link>
                         <Link
                           href="/dashboard/profile"
-                          className="block px-4 py-2.5 text-[13px] font-medium transition-colors hover:bg-black/5"
+                          className="block px-4 py-2 text-[13px] hover:bg-black/5"
                           onClick={() => setProfileOpen(false)}
                         >
                           Profil Toko
@@ -158,7 +171,7 @@ export function Navbar() {
                     <hr className="divider-dash" style={{ margin: "4px 0" }} />
                     <button
                       onClick={() => signOut()}
-                      className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] font-medium transition-colors hover:bg-black/5"
+                      className="flex w-full items-center gap-2 px-4 py-2 text-left text-[13px]"
                       style={{ color: "var(--stamp-red)" }}
                     >
                       <LogOut className="h-3.5 w-3.5" />

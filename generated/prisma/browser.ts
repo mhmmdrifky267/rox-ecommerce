@@ -92,3 +92,8 @@ export type ProductView = Prisma.ProductViewModel
  * 
  */
 export type Review = Prisma.ReviewModel
+/**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel

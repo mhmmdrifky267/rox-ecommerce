@@ -12,14 +12,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Tidak diizinkan" }, { status: 401 });
   }
 
-  const { addressId, shipments } = await request.json();
+  const { addressId, shipments, itemIds } = await request.json();
 
-  if (!addressId || !shipments?.length) {
+  if (!addressId || !shipments?.length || !Array.isArray(itemIds) || !itemIds.length) {
     return NextResponse.json({ error: "Data checkout tidak lengkap" }, { status: 400 });
   }
 
   try {
-    const orders = await createOrdersFromCart(session.user.id, addressId, shipments);
+    const orders = await createOrdersFromCart(
+      session.user.id,
+      addressId,
+      shipments,
+      itemIds
+    );
 
     // Untuk tiap Order yang berhasil dibuat, minta Snap token ke Midtrans.
     // order_id yang dikirim ke Midtrans = id Order kita sendiri (sudah unik),
@@ -46,6 +51,7 @@ export async function POST(request: Request) {
             orderId: order.id,
             method: "midtrans",
             status: "PENDING",
+            snapToken: transaction.token, // dipakai ulang oleh tombol "Bayar"
           },
         });
 

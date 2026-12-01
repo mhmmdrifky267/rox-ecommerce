@@ -10,7 +10,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
 
@@ -54,26 +54,11 @@ type CourierRate = {
   estimated?: boolean;
 };
 
-declare global {
-  interface Window {
-    snap: {
-      pay: (
-        token: string,
-        callbacks: {
-          onSuccess?: (result: unknown) => void;
-          onPending?: (result: unknown) => void;
-          onError?: (result: unknown) => void;
-          onClose?: () => void;
-        }
-      ) => void;
-    };
-  }
-}
-
 export default function CheckoutPage() {
   const router = useRouter();
 
   const [groups, setGroups] = useState<CartGroup[]>([]);
+  const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
 
@@ -86,16 +71,32 @@ export default function CheckoutPage() {
 
   const [loading, setLoading] = useState(true);
   const [paying, setPaying] = useState(false);
+  // Ref berubah seketika (state tidak), jadi klik ganda cepat tidak bisa
+  // memicu dua checkout sekaligus.
+  const payingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadData() {
+      const requestedItemIds = new URLSearchParams(window.location.search)
+        .get("items")
+        ?.split(",")
+        .filter(Boolean);
+      const summaryUrl = requestedItemIds
+        ? `/api/checkout/summary?items=${encodeURIComponent(requestedItemIds.join(","))}`
+        : "/api/checkout/summary";
       const [summaryRes, addressRes] = await Promise.all([
-        fetch("/api/checkout/summary"),
+        fetch(summaryUrl),
         fetch("/api/addresses"),
       ]);
 
-      if (summaryRes.ok) setGroups(await summaryRes.json());
+      if (summaryRes.ok) {
+        const data: CartGroup[] = await summaryRes.json();
+        setGroups(data);
+        setSelectedItemIds(
+          requestedItemIds ?? data.flatMap((group) => group.items.map((item) => item.id))
+        );
+      }
       if (addressRes.ok) {
         const data: Address[] = await addressRes.json();
         setAddresses(data);
@@ -154,50 +155,74 @@ export default function CheckoutPage() {
     Object.values(selectedCourier).reduce((sum, c) => sum + c.price, 0);
 
   async function handlePay() {
+    if (payingRef.current) return;
     if (!selectedAddressId || !allCourierSelected) return;
+    payingRef.current = true;
     setPaying(true);
     setError(null);
 
-    const shipments = groups.map((g) => ({
-      sellerId: g.sellerId,
-      courierName: selectedCourier[g.sellerId].courier_name,
-      courierService: selectedCourier[g.sellerId].courier_service_name,
-      shippingCost: selectedCourier[g.sellerId].price,
-    }));
-
-    const res = await fetch("/api/checkout", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ addressId: selectedAddressId, shipments }),
-    });
-
-    if (!res.ok) {
-      const data = await res.json();
-      setError(data.error ?? "Checkout gagal");
+    const stop = () => {
+      payingRef.current = false;
       setPaying(false);
-      return;
-    }
+    };
 
-    const { paymentSessions } = await res.json();
+    try {
+      const shipments = groups.map((g) => ({
+        sellerId: g.sellerId,
+        courierName: selectedCourier[g.sellerId].courier_name,
+        courierService: selectedCourier[g.sellerId].courier_service_name,
+        shippingCost: selectedCourier[g.sellerId].price,
+      }));
 
-    // Tampilkan popup Midtrans SATU PER SATU (kalau lebih dari 1 toko).
-    // Setelah satu selesai/ditutup, baru lanjut ke sesi berikutnya.
-    async function processNext(index: number) {
-      if (index >= paymentSessions.length) {
-        router.push("/orders");
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          addressId: selectedAddressId,
+          shipments,
+          itemIds: selectedItemIds,
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        setError(data.error ?? "Checkout gagal");
+        stop();
         return;
       }
 
-      const session = paymentSessions[index];
-      window.snap.pay(session.snapToken, {
-        onSuccess: () => processNext(index + 1),
-        onPending: () => processNext(index + 1),
-        onError: () => processNext(index + 1),
-        onClose: () => processNext(index + 1),
-      });
-    }
+      const { paymentSessions } = await res.json();
 
-    processNext(0);
+      // Popup Midtrans ditampilkan SATU PER SATU (kalau lebih dari 1 toko).
+      // Midtrans bisa memanggil lebih dari satu callback untuk popup yang sama
+      // (mis. onSuccess lalu onClose) — `handled` memastikan kita lanjut ke
+      // sesi berikutnya SEKALI saja, bukan membuka popup berikutnya dua kali.
+      const processNext = (index: number) => {
+        if (index >= paymentSessions.length) {
+          router.push("/orders");
+          return;
+        }
+
+        let handled = false;
+        const next = () => {
+          if (handled) return;
+          handled = true;
+          processNext(index + 1);
+        };
+
+        window.snap.pay(paymentSessions[index].snapToken, {
+          onSuccess: next,
+          onPending: next,
+          onError: next,
+          onClose: next,
+        });
+      };
+
+      processNext(0);
+    } catch {
+      setError("Terjadi kesalahan jaringan. Cek menu Pesanan sebelum mencoba lagi.");
+      stop();
+    }
   }
 
   if (loading) return <div className="py-10 text-center">Memuat checkout...</div>;

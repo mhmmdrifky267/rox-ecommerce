@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { getCartGroupedBySeller } from "./cart.service";
 import { getEffectivePrice } from "@/lib/pricing";
+import { createNotification } from "./notification.service";
 
 type ShipmentSelection = {
   sellerId: string;
@@ -13,14 +14,68 @@ type ShipmentSelection = {
 
 // Dipanggil saat user klik "Bayar Sekarang". Untuk setiap toko di cart yang
 // sudah dipilih kurirnya, buat satu Order + OrderItems, kurangi stok, dan
-// hapus item itu dari cart. Dibungkus $transaction supaya atomik — kalau
-// satu langkah gagal (misal stok berubah di tengah jalan), semua dibatalkan.
+// hapus item itu dari cart — semuanya dalam SATU transaksi database (atomik).
+//
+// ANTI DOUBLE-ORDER: item cart "diklaim" lebih dulu dengan deleteMany di awal
+// transaksi. Kalau user klik dua kali / dua request masuk bersamaan, request
+// kedua akan menunggu lock baris, lalu menghapus 0 baris (karena sudah
+// diklaim request pertama) — dan langsung gagal, bukan bikin order ganda.
 export async function createOrdersFromCart(
   userId: string,
   addressId: string,
-  shipments: ShipmentSelection[]
+  shipments: ShipmentSelection[],
+  itemIds: string[]
 ) {
-  const groups = await getCartGroupedBySeller(userId);
+  if (!itemIds.length || new Set(itemIds).size !== itemIds.length) {
+    throw new Error("Pilih barang yang ingin di-checkout");
+  }
+
+  // Alamat harus milik user ini (cegah pakai alamat orang lain)
+  const address = await prisma.address.findFirst({
+    where: { id: addressId, userId },
+    select: { id: true },
+  });
+  if (!address) throw new Error("Alamat tidak valid");
+
+  const allGroups = await getCartGroupedBySeller(userId);
+  const cartItemIds = new Set(allGroups.flatMap((group) => group.items.map((item) => item.id)));
+  if (itemIds.some((itemId) => !cartItemIds.has(itemId))) {
+    throw new Error("Keranjang berubah. Muat ulang halaman checkout.");
+  }
+
+  const selectedItemIds = new Set(itemIds);
+  const groups = allGroups
+    .map((group) => {
+      const selectedItems = group.items.filter((item) => selectedItemIds.has(item.id));
+      return {
+        ...group,
+        items: selectedItems,
+        itemsTotal: selectedItems.reduce(
+          (sum, item) =>
+            sum +
+            getEffectivePrice(
+              item.variant.product.price,
+              item.variant.product.discountPercent
+            ) *
+              item.qty,
+          0
+        ),
+        totalWeight: selectedItems.reduce(
+          (sum, item) => sum + item.variant.product.weight * item.qty,
+          0
+        ),
+      };
+    })
+    .filter((group) => group.items.length > 0);
+
+  const shipmentSellerIds = new Set(shipments.map((shipment) => shipment.sellerId));
+  if (
+    shipmentSellerIds.size !== shipments.length ||
+    shipments.length !== groups.length ||
+    groups.some((group) => !shipmentSellerIds.has(group.sellerId))
+  ) {
+    throw new Error("Data pengiriman tidak sesuai dengan barang yang dipilih");
+  }
 
   const orders = await prisma.$transaction(async (tx) => {
     const createdOrders = [];
@@ -29,16 +84,35 @@ export async function createOrdersFromCart(
       const group = groups.find((g) => g.sellerId === shipment.sellerId);
       if (!group || group.items.length === 0) continue;
 
-      // Validasi ulang stok di dalam transaksi — mencegah race condition
-      // kalau ada pembeli lain checkout produk yang sama di waktu bersamaan.
+      // 1. KLAIM item cart dulu. Kalau jumlah yang terhapus tidak sama dengan
+      //    yang kita baca, berarti ada request lain yang sudah memprosesnya.
+      const claimed = await tx.cartItem.deleteMany({
+        where: {
+          id: { in: group.items.map((i) => i.id) },
+          cart: { userId },
+        },
+      });
+      if (claimed.count !== group.items.length) {
+        throw new Error(
+          "Keranjang sudah diproses atau berubah. Muat ulang halaman checkout."
+        );
+      }
+
+      // 2. Kurangi stok dengan syarat stok masih cukup (atomik di database,
+      //    bukan cek-lalu-update yang bisa balapan dengan pembeli lain).
       for (const item of group.items) {
-        if (item.qty > item.variant.stock) {
+        const updated = await tx.productVariant.updateMany({
+          where: { id: item.productVariantId, stock: { gte: item.qty } },
+          data: { stock: { decrement: item.qty } },
+        });
+        if (updated.count === 0) {
           throw new Error(
             `Stok "${item.variant.product.name}" tidak lagi mencukupi`
           );
         }
       }
 
+      // 3. Buat order
       const totalPrice = group.itemsTotal + shipment.shippingCost;
 
       const order = await tx.order.create({
@@ -65,19 +139,6 @@ export async function createOrdersFromCart(
         include: { items: true },
       });
 
-      // Kurangi stok tiap varian yang dibeli
-      for (const item of group.items) {
-        await tx.productVariant.update({
-          where: { id: item.productVariantId },
-          data: { stock: { decrement: item.qty } },
-        });
-      }
-
-      // Hapus item-item toko ini dari cart (checkout selesai untuk toko ini)
-      await tx.cartItem.deleteMany({
-        where: { id: { in: group.items.map((i) => i.id) } },
-      });
-
       createdOrders.push(order);
     }
 
@@ -85,41 +146,6 @@ export async function createOrdersFromCart(
   });
 
   return orders;
-}
-
-// Dipanggil dari webhook Midtrans saat transaksi berakhir gagal/batal/expired.
-// Mengembalikan stok yang sempat dikurangi saat checkout, supaya pesanan yang
-// tidak pernah dibayar tidak "mengunci" stok selamanya. Idempotent: kalau
-// order sudah CANCELLED sebelumnya, tidak akan mengembalikan stok dua kali.
-export async function cancelOrderAndRestoreStock(orderId: string) {
-  await prisma.$transaction(async (tx) => {
-    const order = await tx.order.findUnique({
-      where: { id: orderId },
-      include: { items: true },
-    });
-    if (!order || order.status === "CANCELLED") return; // sudah dibatalkan, jangan restore dobel
-
-    for (const item of order.items) {
-      await tx.productVariant.update({
-        where: { id: item.productVariantId },
-        data: { stock: { increment: item.qty } },
-      });
-    }
-
-    await tx.order.update({ where: { id: orderId }, data: { status: "CANCELLED" } });
-  });
-}
-
-// Dipanggil sebelum membuat ulang Snap token (tombol "Bayar Lagi") untuk
-// pesanan yang statusnya masih PENDING. Memvalidasi kepemilikan order supaya
-// user tidak bisa membayar ulang pesanan orang lain.
-export async function getPendingOrderForRetry(orderId: string, userId: string) {
-  const order = await prisma.order.findFirst({
-    where: { id: orderId, userId, status: "PENDING" },
-    include: { payment: true },
-  });
-  if (!order) throw new Error("Pesanan tidak ditemukan atau sudah tidak bisa dibayar ulang");
-  return order;
 }
 
 export async function getOrderById(orderId: string, userId: string) {
@@ -134,9 +160,12 @@ export async function getOrderById(orderId: string, userId: string) {
   });
 }
 
-export async function getUserOrders(userId: string) {
+export async function getUserOrders(userId: string, statuses?: string[]) {
   return prisma.order.findMany({
-    where: { userId },
+    where: {
+      userId,
+      ...(statuses && { status: { in: statuses as never[] } }),
+    },
     include: {
       items: {
         include: {
@@ -151,6 +180,18 @@ export async function getUserOrders(userId: string) {
     },
     orderBy: { createdAt: "desc" },
   });
+}
+
+// Jumlah pesanan per status — untuk badge angka di tiap tab
+export async function getUserOrderCounts(userId: string) {
+  const groups = await prisma.order.groupBy({
+    by: ["status"],
+    where: { userId },
+    _count: true,
+  });
+  const counts: Record<string, number> = {};
+  for (const g of groups) counts[g.status] = g._count;
+  return counts;
 }
 
 // ==================== SISI SELLER ====================
@@ -201,9 +242,48 @@ export async function updateOrderStatus(
     );
   }
 
-  return prisma.order.update({
-    where: { id: orderId },
-    data: { status: newStatus as never },
+  const messages: Record<string, { title: string; body: string }> = {
+    PROCESSING: { title: "Pesanan sedang dikemas", body: "Penjual sedang menyiapkan pesananmu." },
+    SHIPPED: { title: "Pesanan dikirim", body: "Pesananmu sudah diserahkan ke kurir." },
+    COMPLETED: { title: "Pesanan selesai", body: "Pesanan selesai. Jangan lupa beri ulasan!" },
+    CANCELLED: { title: "Pesanan dibatalkan penjual", body: "Pesananmu dibatalkan oleh penjual." },
+  };
+
+  return prisma.$transaction(async (tx) => {
+    // Update bersyarat: hanya jika status masih sama seperti yang kita baca.
+    // Dua klik bersamaan → yang kedua dapat count 0 dan ditolak (stok tidak
+    // dikembalikan dua kali, notifikasi tidak ganda).
+    const moved = await tx.order.updateMany({
+      where: { id: orderId, status: order.status },
+      data: { status: newStatus as never },
+    });
+    if (moved.count === 0) {
+      throw new Error("Status pesanan sudah berubah. Muat ulang halaman.");
+    }
+    const updated = await tx.order.findUniqueOrThrow({
+      where: { id: orderId },
+      include: { items: true },
+    });
+
+    // Penjual membatalkan → stok dikembalikan
+    if (newStatus === "CANCELLED") {
+      for (const item of updated.items) {
+        await tx.productVariant.update({
+          where: { id: item.productVariantId },
+          data: { stock: { increment: item.qty } },
+        });
+      }
+    }
+
+    const msg = messages[newStatus];
+    if (msg) {
+      await createNotification(tx, {
+        userId: order.userId,
+        ...msg,
+        href: `/orders/${orderId}`,
+      });
+    }
+    return updated;
   });
 }
 

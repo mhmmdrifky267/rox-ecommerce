@@ -120,8 +120,12 @@ export async function removeCartItem(userId: string, itemId: string) {
 // Dikelompokkan per toko — dipakai khusus di halaman checkout, karena
 // ongkir dan Order dihitung per toko (lihat penjelasan Tahap 7), bukan
 // sekali untuk seluruh cart.
-export async function getCartGroupedBySeller(userId: string) {
+export async function getCartGroupedBySeller(
+  userId: string,
+  itemIds?: string[]
+) {
   const { items } = await getCartWithDetails(userId);
+  const selectedItemIds = itemIds ? new Set(itemIds) : null;
 
   const groups = new Map<
     string,
@@ -135,6 +139,8 @@ export async function getCartGroupedBySeller(userId: string) {
   >();
 
   for (const item of items) {
+    if (selectedItemIds && !selectedItemIds.has(item.id)) continue;
+
     const sellerId = item.variant.product.sellerId;
 
     if (!groups.has(sellerId)) {

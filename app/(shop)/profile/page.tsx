@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getAddresses } from "@/services/address.service";
 import { AddressManager } from "@/components/address/AddressManager";
+import { AccountNav } from "@/components/account/AccountNav";
 
 export default async function ProfilePage() {
   const session = await auth();
@@ -13,6 +14,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
+      <AccountNav />
       <h1 className="mb-6 text-2xl font-bold">Profil Saya</h1>
 
       {/* ---- Info akun (read-only dulu; edit nama/foto bisa ditambah nanti) ---- */}

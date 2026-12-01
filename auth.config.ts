@@ -30,6 +30,7 @@ export default {
         pathname.startsWith("/cart") ||
         pathname.startsWith("/checkout") ||
         pathname.startsWith("/orders") ||
+        pathname.startsWith("/notifications") ||
         pathname.startsWith("/wishlist");
 
       if (isSellerArea) {

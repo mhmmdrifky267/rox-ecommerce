@@ -50,6 +50,7 @@ declare module "midtrans-client" {
     transaction: {
       notification(body: unknown): Promise<NotificationResult>;
       status(orderId: string): Promise<NotificationResult>;
+      cancel(orderId: string): Promise<unknown>;
     };
   }
 

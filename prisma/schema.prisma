@@ -41,7 +41,7 @@ model User {
   id            String    @id @default(cuid())
   name          String
   email         String    @unique
-  password      String?   // nullable karena login via Google tidak punya password
+  password      String? // nullable karena login via Google tidak punya password
   emailVerified DateTime?
   avatar        String?
   role          Role      @default(BUYER)
@@ -55,6 +55,7 @@ model User {
   orders        Order[]
   reviews       Review[]
   productViews  ProductView[]
+  notifications Notification[]
 
   @@map("users")
 }
@@ -63,7 +64,7 @@ model Address {
   id          String   @id @default(cuid())
   userId      String
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  label       String   // contoh: "Rumah", "Kantor"
+  label       String // contoh: "Rumah", "Kantor"
   recipient   String
   phone       String
   fullAddress String
@@ -72,7 +73,7 @@ model Address {
   isDefault   Boolean  @default(false)
   createdAt   DateTime @default(now())
 
-  orders      Order[]
+  orders Order[]
 
   @@map("addresses")
 }
@@ -80,14 +81,14 @@ model Address {
 // ==================== SELLER & PRODUCT ====================
 
 model Seller {
-  id          String    @id @default(cuid())
-  userId      String    @unique
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   storeName   String
   storeLogo   String?
   description String?
-  isApproved  Boolean   @default(false)
-  createdAt   DateTime  @default(now())
+  isApproved  Boolean  @default(false)
+  createdAt   DateTime @default(now())
 
   // Alamat asal pengiriman — dibutuhkan untuk hitung ongkir via Biteship.
   // postalCode WAJIB diisi sebelum seller bisa menjual (dicek di validasi),
@@ -96,8 +97,8 @@ model Seller {
   storeCity       String?
   storePostalCode String?
 
-  products    Product[]
-  orders      Order[]
+  products Product[]
+  orders   Order[]
 
   @@map("sellers")
 }
@@ -116,27 +117,27 @@ model Category {
 }
 
 model Product {
-  id          String   @id @default(cuid())
-  sellerId    String
-  seller      Seller   @relation(fields: [sellerId], references: [id], onDelete: Cascade)
-  categoryId  String
-  category    Category @relation(fields: [categoryId], references: [id])
-  name        String
-  slug        String   @unique
-  brand       String?  // opsional, dipakai untuk rekomendasi & filter brand
-  description String
-  price       Int      // simpan dalam rupiah (integer), hindari float untuk uang
-  discountPercent Int  @default(0) // 0 = tidak ada diskon, 1-99 = persen potongan aktif
-  weight      Int      @default(500) // berat dalam GRAM — dipakai untuk hitung ongkir
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String   @id @default(cuid())
+  sellerId        String
+  seller          Seller   @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  categoryId      String
+  category        Category @relation(fields: [categoryId], references: [id])
+  name            String
+  slug            String   @unique
+  brand           String? // opsional, dipakai untuk rekomendasi & filter brand
+  description     String
+  price           Int // simpan dalam rupiah (integer), hindari float untuk uang
+  discountPercent Int      @default(0) // 0 = tidak ada diskon, 1-99 = persen potongan aktif
+  weight          Int      @default(500) // berat dalam GRAM — dipakai untuk hitung ongkir
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
-  images      ProductImage[]
-  variants    ProductVariant[]
+  images       ProductImage[]
+  variants     ProductVariant[]
   wishlistedBy Wishlist[]
-  reviews     Review[]
-  views       ProductView[]
+  reviews      Review[]
+  views        ProductView[]
 
   @@map("products")
 }
@@ -210,16 +211,16 @@ model Order {
   addressId      String
   address        Address     @relation(fields: [addressId], references: [id])
   status         OrderStatus @default(PENDING)
-  itemsTotal     Int         // subtotal harga produk (sebelum ongkir)
+  itemsTotal     Int // subtotal harga produk (sebelum ongkir)
   shippingCost   Int         @default(0)
-  totalPrice     Int         // itemsTotal + shippingCost
+  totalPrice     Int // itemsTotal + shippingCost
   courierName    String?
   courierService String?
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 
-  items      OrderItem[]
-  payment    Payment?
+  items   OrderItem[]
+  payment Payment?
 
   @@map("orders")
 }
@@ -231,7 +232,7 @@ model OrderItem {
   productVariantId String
   variant          ProductVariant @relation(fields: [productVariantId], references: [id])
   qty              Int
-  priceAtOrder     Int            // snapshot harga saat transaksi
+  priceAtOrder     Int // snapshot harga saat transaksi
 
   @@map("order_items")
 }
@@ -240,9 +241,10 @@ model Payment {
   id            String        @id @default(cuid())
   orderId       String        @unique
   order         Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  method        String        // "midtrans", "bank_transfer", dst
+  method        String // "midtrans", "bank_transfer", dst
   status        PaymentStatus @default(PENDING)
   transactionId String?
+  snapToken     String? // token Midtrans disimpan supaya 'Bayar' lagi memakai transaksi yang SAMA (bukan bikin baru)
   paidAt        DateTime?
   createdAt     DateTime      @default(now())
 
@@ -273,10 +275,26 @@ model Review {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   productId String
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  rating    Int      // 1-5
+  rating    Int // 1-5
   comment   String?
   createdAt DateTime @default(now())
 
   @@unique([userId, productId]) // 1 user cuma bisa review 1x per produk
   @@map("reviews")
+}
+
+// ==================== NOTIFIKASI ====================
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  href      String? // tujuan saat notifikasi diklik, mis. /orders/abc
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+  @@map("notifications")
 }

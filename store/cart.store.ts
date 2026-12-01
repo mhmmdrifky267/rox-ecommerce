@@ -22,6 +22,10 @@ type CartItem = {
       price: number;
       discountPercent: number;
       images: { url: string }[];
+      seller: {
+        id: string;
+        storeName: string;
+      };
     };
   };
 };
