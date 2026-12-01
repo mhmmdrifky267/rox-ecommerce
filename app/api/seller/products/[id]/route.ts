@@ -7,6 +7,7 @@ import {
   updateProduct,
   deleteProduct,
   getSellerProductById,
+  ProductVariantOrderError,
 } from "@/services/product.service";
 
 async function requireSeller() {
@@ -63,7 +64,7 @@ export async function PATCH(
   } catch (error) {
     return NextResponse.json(
       { error: (error as Error).message },
-      { status: 403 }
+      { status: error instanceof ProductVariantOrderError ? 409 : 403 }
     );
   }
 }
@@ -80,8 +81,12 @@ export async function DELETE(
   const { id } = await params;
 
   try {
-    await deleteProduct(id, user.sellerId);
-    return NextResponse.json({ message: "Produk dihapus" });
+    const result = await deleteProduct(id, user.sellerId);
+    return NextResponse.json({
+      message: result.archived
+        ? "Produk dihapus dari katalog; riwayat pesanan tetap disimpan."
+        : "Produk dihapus",
+    });
   } catch (error) {
     return NextResponse.json(
       { error: (error as Error).message },

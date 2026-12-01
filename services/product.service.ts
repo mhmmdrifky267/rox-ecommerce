@@ -8,6 +8,13 @@
 import { prisma } from "@/lib/prisma";
 import type { ProductInput } from "@/lib/validations/product";
 
+export class ProductVariantOrderError extends Error {
+  constructor() {
+    super("Varian yang pernah dipesan tidak dapat dihapus atau diubah.");
+    this.name = "ProductVariantOrderError";
+  }
+}
+
 // Ubah "Kemeja Flanel Pria" jadi "kemeja-flanel-pria-a1b2c3"
 // Suffix acak mencegah tabrakan slug kalau ada 2 produk dengan nama sama persis.
 function generateSlug(name: string): string {
@@ -50,55 +57,124 @@ export async function updateProduct(
   sellerId: string,
   input: ProductInput
 ) {
-  // Pastikan produk ini benar-benar milik seller yang sedang request.
-  // Tanpa cek ini, seller A bisa saja mengedit produk milik seller B
-  // hanya dengan menebak productId di URL — celah keamanan serius.
-  const existing = await prisma.product.findFirst({
-    where: { id: productId, sellerId },
-  });
+  return prisma.$transaction(async (tx) => {
+    // Keep variant IDs stable because order items refer to them.
+    const existing = await tx.product.findFirst({
+      where: { id: productId, sellerId },
+      include: { variants: true },
+    });
 
-  if (!existing) {
-    throw new Error("Produk tidak ditemukan atau bukan milik kamu");
-  }
+    if (!existing) {
+      throw new Error("Produk tidak ditemukan atau bukan milik kamu");
+    }
 
-  // Strategi sederhana: hapus semua image & variant lama, buat ulang.
-  // Untuk skala besar biasanya di-diff, tapi ini cukup untuk tahap ini.
-  await prisma.productImage.deleteMany({ where: { productId } });
-  await prisma.productVariant.deleteMany({ where: { productId } });
+    const existingVariantIds = existing.variants.map((variant) => variant.id);
+    const orderedVariantIds = new Set(
+      existingVariantIds.length
+        ? (
+            await tx.orderItem.findMany({
+              where: { productVariantId: { in: existingVariantIds } },
+              select: { productVariantId: true },
+            })
+          ).map((item) => item.productVariantId)
+        : []
+    );
 
-  return prisma.product.update({
-    where: { id: productId },
-    data: {
-      categoryId: input.categoryId,
-      name: input.name,
-      brand: input.brand || null,
-      description: input.description,
-      price: input.price,
-      discountPercent: input.discountPercent ?? 0,
-      images: {
-        create: input.images.map((url, index) => ({
-          url,
-          isPrimary: index === 0,
-        })),
+    const retainedVariantIds = new Set<string>();
+
+    for (const variant of input.variants) {
+      const matchingVariant = existing.variants.find(
+        (current) =>
+          !retainedVariantIds.has(current.id) &&
+          (current.size || null) === (variant.size || null) &&
+          (current.color || null) === (variant.color || null)
+      );
+
+      if (matchingVariant) {
+        retainedVariantIds.add(matchingVariant.id);
+        await tx.productVariant.update({
+          where: { id: matchingVariant.id },
+          data: { stock: variant.stock },
+        });
+      } else {
+        await tx.productVariant.create({
+          data: {
+            productId,
+            size: variant.size || null,
+            color: variant.color || null,
+            stock: variant.stock,
+          },
+        });
+      }
+    }
+
+    const removedVariantIds = existingVariantIds.filter(
+      (id) => !retainedVariantIds.has(id)
+    );
+    if (removedVariantIds.some((id) => orderedVariantIds.has(id))) {
+      throw new ProductVariantOrderError();
+    }
+    if (removedVariantIds.length) {
+      await tx.productVariant.deleteMany({
+        where: { id: { in: removedVariantIds } },
+      });
+    }
+
+    await tx.productImage.deleteMany({ where: { productId } });
+
+    return tx.product.update({
+      where: { id: productId },
+      data: {
+        categoryId: input.categoryId,
+        name: input.name,
+        brand: input.brand || null,
+        description: input.description,
+        price: input.price,
+        discountPercent: input.discountPercent ?? 0,
+        images: {
+          create: input.images.map((url, index) => ({
+            url,
+            isPrimary: index === 0,
+          })),
+        },
       },
-      variants: {
-        create: input.variants,
-      },
-    },
-    include: { images: true, variants: true },
+      include: { images: true, variants: true },
+    });
   });
 }
 
 export async function deleteProduct(productId: string, sellerId: string) {
-  const existing = await prisma.product.findFirst({
-    where: { id: productId, sellerId },
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.product.findFirst({
+      where: { id: productId, sellerId },
+      include: { variants: { select: { id: true } } },
+    });
+
+    if (!existing) {
+      throw new Error("Produk tidak ditemukan atau bukan milik kamu");
+    }
+
+    const hasOrderHistory = existing.variants.length
+      ? await tx.orderItem.count({
+          where: {
+            productVariantId: {
+              in: existing.variants.map((variant) => variant.id),
+            },
+          },
+        })
+      : 0;
+
+    if (hasOrderHistory) {
+      await tx.product.update({
+        where: { id: productId },
+        data: { isActive: false },
+      });
+      return { archived: true };
+    }
+
+    await tx.product.delete({ where: { id: productId } });
+    return { archived: false };
   });
-
-  if (!existing) {
-    throw new Error("Produk tidak ditemukan atau bukan milik kamu");
-  }
-
-  return prisma.product.delete({ where: { id: productId } });
 }
 
 export async function getSellerProductById(productId: string, sellerId: string) {
@@ -110,7 +186,7 @@ export async function getSellerProductById(productId: string, sellerId: string) 
 
 export async function getSellerProducts(sellerId: string) {
   return prisma.product.findMany({
-    where: { sellerId },
+    where: { sellerId, isActive: true },
     include: {
       images: { where: { isPrimary: true }, take: 1 },
       variants: true,
