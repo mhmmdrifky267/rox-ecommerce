@@ -22,6 +22,7 @@ import {
 export function Navbar() {
   const { data: session } = useSession();
   const pathname = usePathname();
+  const showNavbarSearch = pathname !== "/products";
   const totalItems = useCartStore((state) => state.totalItems);
   const fetchCart = useCartStore((state) => state.fetchCart);
 
@@ -64,30 +65,33 @@ export function Navbar() {
         backdropFilter: "blur(14px)",
       }}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
-        <Link href="/" className="wordmark hidden text-base sm:flex sm:text-xl">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
+        <Link href="/" className="wordmark hidden shrink-0 text-base sm:flex sm:text-xl">
           R.O.X.
-          <small className="hidden sm:block">MARKETPLACE FASHION</small>
         </Link>
 
-        <nav className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:flex-none sm:gap-5">
-          <Link
-            href="/products"
-            className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full border px-3 text-[13px] md:hidden"
-            style={{ borderColor: "var(--line)", color: "var(--gray)", background: "#fff" }}
-            aria-label="Cari produk"
-          >
-            <Search className="h-5 w-5 shrink-0" />
-            <span className="truncate">Cari produk fashion...</span>
-          </Link>
-          <Link
-            href="/products"
-            className="hidden h-10 w-70 items-center gap-2 rounded-full border px-4 text-[13px] lg:flex"
-            style={{ borderColor: "var(--line)", color: "var(--gray)", background: "#fff" }}
-          >
-            <Search className="h-4 w-4" />
-            Cari produk, kategori, atau toko
-          </Link>
+        <nav className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-5">
+          {showNavbarSearch && (
+            <>
+              <Link
+                href="/products"
+                className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border px-3 text-[13px] md:hidden"
+                style={{ borderColor: "var(--line)", color: "var(--gray)", background: "#fff" }}
+                aria-label="Cari produk"
+              >
+                <Search className="h-5 w-5 shrink-0" />
+                <span className="truncate">Cari produk fashion...</span>
+              </Link>
+              <Link
+                href="/products"
+                className="hidden h-10 min-w-0 max-w-lg flex-1 items-center gap-2 rounded-full border px-4 text-[13px] md:flex"
+                style={{ borderColor: "var(--line)", color: "var(--gray)", background: "#fff" }}
+              >
+                <Search className="h-4 w-4" />
+                Cari produk, kategori, atau toko
+              </Link>
+            </>
+          )}
           <Link
             href="/products"
             className="hidden text-[13px] font-medium md:inline"
@@ -101,9 +105,6 @@ export function Navbar() {
               <Link href="/notifications" className="icon-btn md:hidden" aria-label="Pesan dan notifikasi">
                 <MessageCircle className="h-5 w-5" strokeWidth={1.8} />
                 {unread > 0 && <span className="badge-dot">{unread > 9 ? "9+" : unread}</span>}
-              </Link>
-              <Link href="/wishlist" className="icon-btn hidden md:flex" aria-label="Wishlist">
-                <Heart className="h-4.5 w-4.5" strokeWidth={1.8} />
               </Link>
 
               <Link href="/notifications" className="icon-btn hidden md:flex" aria-label="Notifikasi">
@@ -204,12 +205,13 @@ export function Navbar() {
     </header>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-50 grid h-17 grid-cols-3 border-t px-1 pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 grid h-17 grid-cols-4 border-t px-1 pb-[env(safe-area-inset-bottom)] md:hidden"
         style={{ background: "rgba(253,252,250,.97)", borderColor: "var(--line)", backdropFilter: "blur(16px)" }}
         aria-label="Navigasi utama"
       >
         {[
           { href: "/", label: "Beranda", icon: Home },
+          { href: "/wishlist", label: "Wishlist", icon: Heart },
           { href: "/notifications", label: "Notifikasi", icon: Bell, badge: unread },
           { href: "/profile", label: "Profil", icon: UserRound },
         ].map((item) => {

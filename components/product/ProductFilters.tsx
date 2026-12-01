@@ -1,7 +1,7 @@
 // components/product/ProductFilters.tsx
 //
 // Menggantikan form filter lama (search+kategori+sort+tombol sejajar, yang
-// terasa berantakan di mobile). Sekarang: search bar + SATU tombol "Atur"
+// terasa berantakan di mobile). Sekarang: search bar + SATU tombol "Filter"
 // yang membuka panel — di mobile jadi bottom-sheet (nempel di bawah layar,
 // pola yang sudah familiar buat user dari app e-commerce), di desktop jadi
 // dropdown kecil di bawah tombolnya.
@@ -90,7 +90,7 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
           style={{ paddingLeft: "12px" }}
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
-          Atur
+          Filter
           {activeCount > 0 && (
             <span
               className="ml-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[9px] text-white"
@@ -122,7 +122,7 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
             }}
           >
             <div className="mb-4 flex items-center justify-between">
-              <span className="font-display text-[15px] font-bold">Atur</span>
+              <span className="font-display text-[15px] font-bold">Filter & Urutkan</span>
               <button onClick={() => setOpen(false)} aria-label="Tutup">
                 <X className="h-4 w-4" />
               </button>
