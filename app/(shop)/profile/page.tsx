@@ -5,6 +5,7 @@ import { getAddresses } from "@/services/address.service";
 import { getUserOrderCounts } from "@/services/order.service";
 import { AddressManager } from "@/components/address/AddressManager";
 import { AccountNav } from "@/components/account/AccountNav";
+import { LogoutButton } from "@/components/account/LogoutButton";
 import Link from "next/link";
 import {
   BarChart3,
@@ -210,6 +211,10 @@ export default async function ProfilePage() {
           </div>
         </section>
       )}
+
+      <div className="mt-6 md:hidden">
+        <LogoutButton />
+      </div>
     </div>
   );
 }

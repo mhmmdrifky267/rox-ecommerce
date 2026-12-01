@@ -197,7 +197,7 @@ export function Navbar() {
 
                     <hr className="divider-dash" style={{ margin: "4px 0" }} />
                     <button
-                      onClick={() => signOut()}
+                      onClick={() => signOut({ redirectTo: "/" })}
                       className="flex w-full items-center gap-2 px-4 py-2 text-left text-[13px]"
                       style={{ color: "var(--stamp-red)" }}
                     >
