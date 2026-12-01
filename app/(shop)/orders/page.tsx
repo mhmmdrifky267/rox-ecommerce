@@ -63,7 +63,7 @@ export default async function OrdersPage({
       </div>
 
       {/* Tab status — bisa digeser horizontal di mobile */}
-      <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
+      <div className="scroll-rail mb-5 flex gap-2 overflow-x-auto pb-1">
         {TABS.map((t) => {
           const isActive = t.key === activeTab.key;
           const n = countFor(t.statuses);

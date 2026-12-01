@@ -90,10 +90,10 @@ export default function CartPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <h1 className="mb-6 text-2xl font-bold">Keranjang Belanja</h1>
+    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+      <h1 className="mb-5 font-display text-xl font-extrabold sm:text-2xl">Keranjang Belanja</h1>
 
-      <label className="mb-4 flex items-center gap-2 text-sm">
+      <label className="mb-4 flex items-center gap-2 rounded-md border bg-white px-3 py-3 text-sm" style={{ borderColor: "var(--line)" }}>
         <input
           type="checkbox"
           checked={selectedIds.length === items.length}
@@ -104,11 +104,11 @@ export default function CartPage() {
 
       <div className="space-y-6">
         {groups.map((group) => (
-          <section key={group.items[0].variant.product.seller.id}>
-            <h2 className="mb-2 font-semibold">{group.storeName}</h2>
-            <div className="space-y-3">
+          <section key={group.items[0].variant.product.seller.id} className="rounded-lg border bg-white p-3 sm:p-4" style={{ borderColor: "var(--line)" }}>
+            <h2 className="mb-3 border-b pb-3 text-[13px] font-bold" style={{ borderColor: "var(--line)" }}>{group.storeName}</h2>
+            <div className="space-y-4">
               {group.items.map((item) => (
-                <div key={item.id} className="flex gap-4 rounded-md border p-3">
+                <div key={item.id} className="flex gap-3">
                   <input
                     type="checkbox"
                     aria-label={`Pilih ${item.variant.product.name}`}
@@ -120,7 +120,7 @@ export default function CartPage() {
                   <img
                     src={item.variant.product.images[0]?.url}
                     alt={item.variant.product.name}
-                    className="h-20 w-20 rounded-md object-cover"
+                    className="h-24 w-20 rounded-md object-cover sm:h-28 sm:w-24"
                   />
 
                   <div className="flex-1">
@@ -135,7 +135,7 @@ export default function CartPage() {
                         .filter(Boolean)
                         .join(" / ")}
                     </p>
-                    <p className="mt-1 font-semibold">
+                    <p className="mt-1 font-mono text-[13px] font-bold">
                       Rp
                       {getEffectivePrice(
                         item.variant.product.price,
@@ -148,7 +148,7 @@ export default function CartPage() {
                       )}
                     </p>
 
-                    <div className="mt-2 flex items-center gap-3">
+                    <div className="mt-3 flex items-center gap-3">
                       <button
                         onClick={() => updateQty(item.id, item.qty - 1)}
                         className="h-7 w-7 rounded-md border"
@@ -166,7 +166,8 @@ export default function CartPage() {
 
                       <button
                         onClick={() => removeItem(item.id)}
-                        className="ml-4 text-sm text-red-600"
+                        className="ml-auto text-[11px] font-semibold uppercase"
+                        style={{ color: "var(--stamp-red)" }}
                       >
                         Hapus
                       </button>
@@ -179,16 +180,17 @@ export default function CartPage() {
         ))}
       </div>
 
-      <div className="mt-8 flex items-center justify-between border-t pt-4">
-        <p className="text-lg font-semibold">
-          Total dipilih: Rp{selectedTotal.toLocaleString("id-ID")}
+      <div className="sticky bottom-17 z-30 -mx-4 mt-8 flex items-center justify-between border-t bg-white px-4 py-3 shadow-[0_-8px_24px_rgba(22,23,26,.08)] sm:static sm:mx-0 sm:px-0 sm:shadow-none">
+        <p className="text-sm">
+          <span className="block font-mono text-[9px] uppercase" style={{ color: "var(--gray)" }}>Total dipilih</span>
+          <strong className="text-base">Rp{selectedTotal.toLocaleString("id-ID")}</strong>
         </p>
         <button
           onClick={() =>
             router.push(`/checkout?items=${encodeURIComponent(selectedIds.join(","))}`)
           }
           disabled={selectedIds.length === 0}
-          className="rounded-md bg-black px-6 py-2 text-white disabled:opacity-40"
+          className="btn btn-primary h-11 px-5"
         >
           Checkout ({selectedIds.length})
         </button>

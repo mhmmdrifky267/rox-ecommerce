@@ -421,7 +421,7 @@
 /* ---- Kartu produk ---- */
 .product-card {
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   overflow: hidden;
   background: var(--paper);
   position: relative;
@@ -435,6 +435,9 @@
   border-color: var(--line-strong);
   transform: translateY(-3px);
 }
+.product-card:has(.product-img) {
+  background: #fff;
+}
 .product-card:hover .product-img img {
   transform: scale(1.06);
 }
@@ -447,6 +450,36 @@
   background: repeating-linear-gradient(135deg, #e7e4db 0 2px, #dedbd0 2px 4px);
   position: relative;
   overflow: hidden;
+}
+@media (max-width: 639px) {
+  .product-img {
+    aspect-ratio: 4 / 5;
+  }
+  .product-body {
+    padding: 9px 9px 11px;
+  }
+  .product-store {
+    display: inline-flex;
+    max-width: 100%;
+    border-radius: 999px;
+    background: var(--stamp-blue);
+    color: #fff;
+    padding: 3px 7px;
+    font-size: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .product-name {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .product-price {
+    font-size: 12.5px;
+  }
+  .section-title {
+    margin-bottom: 12px !important;
+  }
 }
 .product-img img {
   width: 100%;

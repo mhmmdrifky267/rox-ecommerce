@@ -6,7 +6,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useCartStore } from "@/store/cart.store";
-import { ShoppingBag, Heart, Bell, ChevronDown, LayoutDashboard, LogOut } from "lucide-react";
+import {
+  ShoppingBag,
+  Heart,
+  Bell,
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Home,
+  UserRound,
+  Search,
+  MessageCircle,
+} from "lucide-react";
 
 export function Navbar() {
   const { data: session } = useSession();
@@ -17,32 +28,6 @@ export function Navbar() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [unread, setUnread] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  // Navbar cuma "menunggu" di halaman BERANDA saat pertama kali dibuka —
-  // supaya hero jadi sambutan pertama yang dilihat user. Di halaman lain
-  // (/products, /cart, dst), navbar langsung tampil tanpa delay sama sekali.
-  const isHomepage = pathname === "/";
-  const [visible, setVisible] = useState(!isHomepage);
-
-  useEffect(() => {
-    // Kalau bukan homepage, `visible` sudah `true` sejak initial state di
-    // atas (lihat useState(!isHomepage)) — effect ini tidak perlu melakukan
-    // apa pun untuk kasus itu.
-    if (!isHomepage) return;
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    // Disatukan lewat satu setTimeout (delay 0 kalau reduce-motion aktif)
-    // supaya setState SELALU terjadi di dalam callback, bukan langsung di
-    // badan effect — pola yang direkomendasikan React untuk menghindari
-    // cascading render.
-    const delay = prefersReducedMotion ? 0 : 1500;
-    const timer = setTimeout(() => setVisible(true), delay);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // sengaja cuma jalan sekali saat mount, bukan tiap pathname berubah
 
   useEffect(() => {
     if (session?.user) fetchCart();
@@ -70,27 +55,42 @@ export function Navbar() {
   }, []);
 
   return (
+    <>
     <header
-      className="sticky top-0 z-40 transition-all duration-700 ease-out"
+      className="sticky top-0 z-40"
       style={{
-        background: "var(--paper)",
+        background: "color-mix(in srgb, var(--paper) 94%, transparent)",
         borderBottom: "1px solid var(--line)",
-        opacity: visible ? 1 : 0,
-        transform: visible ? "translateY(0)" : "translateY(-10px)",
-        pointerEvents: visible ? "auto" : "none",
+        backdropFilter: "blur(14px)",
       }}
-      aria-hidden={!visible}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-8">
-        <Link href="/" className="wordmark text-base sm:text-xl">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
+        <Link href="/" className="wordmark hidden text-base sm:flex sm:text-xl">
           R.O.X.
           <small className="hidden sm:block">MARKETPLACE FASHION</small>
         </Link>
 
-        <nav className="flex items-center gap-3 sm:gap-5">
+        <nav className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:flex-none sm:gap-5">
           <Link
             href="/products"
-            className="hidden text-[13px] font-medium sm:inline"
+            className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full border px-3 text-[13px] md:hidden"
+            style={{ borderColor: "var(--line)", color: "var(--gray)", background: "#fff" }}
+            aria-label="Cari produk"
+          >
+            <Search className="h-5 w-5 shrink-0" />
+            <span className="truncate">Cari produk fashion...</span>
+          </Link>
+          <Link
+            href="/products"
+            className="hidden h-10 w-70 items-center gap-2 rounded-full border px-4 text-[13px] lg:flex"
+            style={{ borderColor: "var(--line)", color: "var(--gray)", background: "#fff" }}
+          >
+            <Search className="h-4 w-4" />
+            Cari produk, kategori, atau toko
+          </Link>
+          <Link
+            href="/products"
+            className="hidden text-[13px] font-medium md:inline"
             style={{ color: "var(--ink)" }}
           >
             Produk
@@ -98,11 +98,15 @@ export function Navbar() {
 
           {session?.user ? (
             <>
-              <Link href="/wishlist" className="icon-btn" aria-label="Wishlist">
+              <Link href="/notifications" className="icon-btn md:hidden" aria-label="Pesan dan notifikasi">
+                <MessageCircle className="h-5 w-5" strokeWidth={1.8} />
+                {unread > 0 && <span className="badge-dot">{unread > 9 ? "9+" : unread}</span>}
+              </Link>
+              <Link href="/wishlist" className="icon-btn hidden md:flex" aria-label="Wishlist">
                 <Heart className="h-4.5 w-4.5" strokeWidth={1.8} />
               </Link>
 
-              <Link href="/notifications" className="icon-btn" aria-label="Notifikasi">
+              <Link href="/notifications" className="icon-btn hidden md:flex" aria-label="Notifikasi">
                 <Bell className="h-4.5 w-4.5" strokeWidth={1.8} />
                 {unread > 0 && <span className="badge-dot">{unread > 9 ? "9+" : unread}</span>}
               </Link>
@@ -112,13 +116,13 @@ export function Navbar() {
                 {totalItems > 0 && <span className="badge-dot">{totalItems}</span>}
               </Link>
 
-              <div className="relative" ref={dropdownRef}>
+              <div className="relative hidden md:block" ref={dropdownRef}>
                 <button
                   onClick={() => setProfileOpen((v) => !v)}
-                  className="tag tag-ghost"
-                  style={{ paddingLeft: "12px" }}
+                  className="flex h-9 items-center gap-2 rounded-full border px-3 text-[12px]"
+                  style={{ borderColor: "var(--line)", background: "#fff" }}
                 >
-                  <span className="hidden sm:inline">{session.user.name}</span>
+                  <span className="max-w-28 truncate">{session.user.name}</span>
                   <ChevronDown className="h-3 w-3" />
                 </button>
 
@@ -183,10 +187,14 @@ export function Navbar() {
             </>
           ) : (
             <>
-              <Link href="/login" className="text-[13px] font-medium">
+              <Link href="/cart" className="icon-btn md:hidden" aria-label="Keranjang">
+                <ShoppingBag className="h-5 w-5" strokeWidth={1.8} />
+                {totalItems > 0 && <span className="badge-dot">{totalItems}</span>}
+              </Link>
+              <Link href="/login" className="hidden text-[13px] font-medium sm:inline">
                 Masuk
               </Link>
-              <Link href="/register" className="tag">
+              <Link href="/register" className="tag hidden sm:inline-flex">
                 Daftar
               </Link>
             </>
@@ -194,5 +202,38 @@ export function Navbar() {
         </nav>
       </div>
     </header>
+
+      <nav
+        className="fixed inset-x-0 bottom-0 z-50 grid h-17 grid-cols-3 border-t px-1 pb-[env(safe-area-inset-bottom)] md:hidden"
+        style={{ background: "rgba(253,252,250,.97)", borderColor: "var(--line)", backdropFilter: "blur(16px)" }}
+        aria-label="Navigasi utama"
+      >
+        {[
+          { href: "/", label: "Beranda", icon: Home },
+          { href: "/notifications", label: "Notifikasi", icon: Bell, badge: unread },
+          { href: "/profile", label: "Profil", icon: UserRound },
+        ].map((item) => {
+          const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="relative flex flex-col items-center justify-center gap-1 text-[9.5px]"
+              style={{ color: active ? "var(--ink)" : "var(--gray)" }}
+            >
+              {active && <span className="absolute top-0 h-0.5 w-7 rounded-full" style={{ background: "var(--stamp-red)" }} />}
+              <span className="relative">
+                <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.7} />
+                {"badge" in item && item.badge != null && item.badge > 0 && (
+                  <span className="badge-dot -right-3 -top-1.75">{item.badge > 9 ? "9+" : item.badge}</span>
+                )}
+              </span>
+              <span className={active ? "font-semibold" : ""}>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </>
   );
 }
