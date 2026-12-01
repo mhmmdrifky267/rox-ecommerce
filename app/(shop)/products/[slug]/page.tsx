@@ -16,6 +16,7 @@ import { VariantSelector } from "@/components/product/VariantSelector";
 import { ProductCard } from "@/components/product/ProductCard";
 import { StoreSection } from "@/components/product/StoreSection";
 import { getEffectivePrice, hasActiveDiscount } from "@/lib/pricing";
+import { isProductWishlisted } from "@/services/wishlist.service";
 
 export default async function ProductDetailPage({
   params,
@@ -36,11 +37,15 @@ export default async function ProductDetailPage({
     await trackProductView(session.user.id, product.id);
   }
 
-  const [relatedProducts, storeProducts, boughtTogether] = await Promise.all([
-    getRelatedProducts(product.categoryId, product.id),
-    getStoreProducts(product.sellerId, product.id),
-    getFrequentlyBoughtTogether(product.id),
-  ]);
+  const [relatedProducts, storeProducts, boughtTogether, initialWishlisted] =
+    await Promise.all([
+      getRelatedProducts(product.categoryId, product.id),
+      getStoreProducts(product.sellerId, product.id),
+      getFrequentlyBoughtTogether(product.id),
+      session?.user
+        ? isProductWishlisted(session.user.id, product.id)
+        : Promise.resolve(false),
+    ]);
 
   const avgRating =
     product.reviews.length > 0
@@ -86,7 +91,11 @@ export default async function ProductDetailPage({
           </p>
 
           <div className="mt-6">
-            <VariantSelector variants={product.variants} />
+            <VariantSelector
+              variants={product.variants}
+              productId={product.id}
+              initialWishlisted={initialWishlisted}
+            />
           </div>
         </div>
       </div>

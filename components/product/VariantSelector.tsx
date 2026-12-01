@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCartStore } from "@/store/cart.store";
+import { WishlistButton } from "@/components/product/WishlistButton";
 
 type Variant = {
   id: string;
@@ -12,7 +13,15 @@ type Variant = {
   stock: number;
 };
 
-export function VariantSelector({ variants }: { variants: Variant[] }) {
+export function VariantSelector({
+  variants,
+  productId,
+  initialWishlisted,
+}: {
+  variants: Variant[];
+  productId: string;
+  initialWishlisted: boolean;
+}) {
   const router = useRouter();
   const addItem = useCartStore((state) => state.addItem);
 
@@ -25,7 +34,7 @@ export function VariantSelector({ variants }: { variants: Variant[] }) {
 
   const selected = variants.find((v) => v.id === selectedId);
 
-  async function handleAddToCart() {
+  async function handleAddToCart(checkout = false) {
     if (!selected) return;
     setStatus("loading");
     setErrorMsg(null);
@@ -34,7 +43,19 @@ export function VariantSelector({ variants }: { variants: Variant[] }) {
 
     if (success) {
       setStatus("success");
-      setTimeout(() => setStatus("idle"), 2000);
+      if (checkout) {
+        const cartItem = useCartStore
+          .getState()
+          .items.find((item) => item.variant.id === selected.id);
+        if (!cartItem) {
+          setStatus("error");
+          setErrorMsg("Barang masuk keranjang, tetapi checkout tidak dapat dibuka.");
+          return;
+        }
+        router.push(`/checkout?items=${encodeURIComponent(cartItem.id)}`);
+        return;
+      }
+      setTimeout(() => setStatus("idle"), 3000);
       return;
     }
 
@@ -107,18 +128,31 @@ export function VariantSelector({ variants }: { variants: Variant[] }) {
 
       {errorMsg && <p className="mt-2 text-sm text-red-600">{errorMsg}</p>}
       {status === "success" && (
-        <p className="mt-2 text-sm text-green-600">
+        <p className="mt-2 text-sm text-green-600" role="status" aria-live="polite">
           Berhasil ditambahkan ke keranjang!
         </p>
       )}
 
-      <button
-        onClick={handleAddToCart}
-        disabled={!selected || selected.stock === 0 || status === "loading"}
-        className="mt-4 w-full rounded-md bg-black py-2 text-white disabled:opacity-40"
-      >
-        {status === "loading" ? "Menambahkan..." : "Tambah ke Keranjang"}
-      </button>
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] gap-2">
+        <button
+          onClick={() => handleAddToCart()}
+          disabled={!selected || selected.stock === 0 || status === "loading"}
+          className="min-w-0 rounded-md border border-black px-2 py-2 text-xs font-medium disabled:opacity-40 sm:text-sm"
+        >
+          {status === "loading" ? "Menambahkan..." : "Tambah ke Keranjang"}
+        </button>
+        <button
+          onClick={() => handleAddToCart(true)}
+          disabled={!selected || selected.stock === 0 || status === "loading"}
+          className="min-w-0 rounded-md bg-black px-2 py-2 text-xs font-medium text-white disabled:opacity-40 sm:text-sm"
+        >
+          Checkout
+        </button>
+        <WishlistButton
+          productId={productId}
+          initialWishlisted={initialWishlisted}
+        />
+      </div>
     </div>
   );
 }
