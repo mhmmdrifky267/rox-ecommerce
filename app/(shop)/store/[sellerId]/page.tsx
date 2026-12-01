@@ -6,6 +6,7 @@ import {
   getStoreProducts,
 } from "@/services/product.service";
 import { ProductCard } from "@/components/product/ProductCard";
+import { ChatStartButton } from "@/components/chat/ChatStartButton";
 
 export default async function StorePage({
   params,
@@ -39,7 +40,7 @@ export default async function StorePage({
             </div>
           )}
         </div>
-        <div>
+        <div className="flex-1">
           <h1 className="text-xl font-bold">{seller.storeName}</h1>
           {seller.description && (
             <p className="mt-1 text-sm text-gray-600">{seller.description}</p>
@@ -48,6 +49,7 @@ export default async function StorePage({
             {seller._count.products} produk
           </p>
         </div>
+        <ChatStartButton sellerId={sellerId} />
       </div>
 
       {/* Daftar produk toko */}

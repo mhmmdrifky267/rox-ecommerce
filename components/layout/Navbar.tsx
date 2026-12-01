@@ -28,6 +28,7 @@ export function Navbar() {
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [unread, setUnread] = useState(0);
+  const [chatUnread, setChatUnread] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,6 +44,15 @@ export function Navbar() {
       if (res.ok) setUnread((await res.json()).unread);
     }
     loadUnread();
+  }, [session?.user, pathname]);
+
+  useEffect(() => {
+    if (!session?.user) return;
+    async function loadChatUnread() {
+      const res = await fetch("/api/chat/conversations");
+      if (res.ok) setChatUnread((await res.json()).unread);
+    }
+    loadChatUnread();
   }, [session?.user, pathname]);
 
   useEffect(() => {
@@ -102,9 +112,14 @@ export function Navbar() {
 
           {session?.user ? (
             <>
-              <Link href="/notifications" className="icon-btn md:hidden" aria-label="Pesan dan notifikasi">
+              <Link href="/chat" className="icon-btn md:hidden" aria-label="Pesan">
                 <MessageCircle className="h-5 w-5" strokeWidth={1.8} />
-                {unread > 0 && <span className="badge-dot">{unread > 9 ? "9+" : unread}</span>}
+                {chatUnread > 0 && <span className="badge-dot">{chatUnread > 9 ? "9+" : chatUnread}</span>}
+              </Link>
+
+              <Link href="/chat" className="icon-btn hidden md:flex" aria-label="Pesan">
+                <MessageCircle className="h-4.5 w-4.5" strokeWidth={1.8} />
+                {chatUnread > 0 && <span className="badge-dot">{chatUnread > 9 ? "9+" : chatUnread}</span>}
               </Link>
 
               <Link href="/notifications" className="icon-btn hidden md:flex" aria-label="Notifikasi">
@@ -150,6 +165,13 @@ export function Navbar() {
                       onClick={() => setProfileOpen(false)}
                     >
                       Pesanan Saya
+                    </Link>
+                    <Link
+                      href="/chat"
+                      className="block px-4 py-2 text-[13px] hover:bg-black/5"
+                      onClick={() => setProfileOpen(false)}
+                    >
+                      Pesan
                     </Link>
 
                     {session.user.role === "SELLER" && (

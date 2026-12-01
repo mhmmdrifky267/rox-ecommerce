@@ -5,7 +5,7 @@
 // 2. Promo — 10 produk diskon terbesar, identitas visual beda (aksen gelap+merah)
 // 3. "Rekomendasi Untukmu" — personal, baca histori lihat (kategori+brand)
 // 4. "Dilihat Terakhir" — literal histori lihat user
-// 5. "Produk Terlaris" — fallback yang selalu ada buat semua orang
+// 5. "Recommendation for You" — fallback yang selalu ada buat semua orang
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -137,7 +137,7 @@ export default async function HomePage() {
             </div>
             <div>
               <dt className="font-mono text-[9px] uppercase tracking-widest text-white/45">
-                Terlaris
+                Untukmu
               </dt>
               <dd className="font-display mt-1 text-lg font-extrabold">{popularProducts.length}</dd>
             </div>
@@ -235,10 +235,10 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* ---- Produk terlaris ---- */}
+      {/* ---- Recommendation for You ---- */}
       <section>
         <div className="section-title mb-4">
-          <span>Produk Terlaris</span>
+          <span>Recommendation for You</span>
           <Link href="/products" className="see-all">
             Lihat Semua
           </Link>

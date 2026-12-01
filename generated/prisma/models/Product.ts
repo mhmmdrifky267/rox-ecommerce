@@ -295,6 +295,7 @@ export type ProductWhereInput = {
   wishlistedBy?: Prisma.WishlistListRelationFilter
   reviews?: Prisma.ReviewListRelationFilter
   views?: Prisma.ProductViewListRelationFilter
+  chatConversations?: Prisma.ChatConversationListRelationFilter
 }
 
 export type ProductOrderByWithRelationInput = {
@@ -318,6 +319,7 @@ export type ProductOrderByWithRelationInput = {
   wishlistedBy?: Prisma.WishlistOrderByRelationAggregateInput
   reviews?: Prisma.ReviewOrderByRelationAggregateInput
   views?: Prisma.ProductViewOrderByRelationAggregateInput
+  chatConversations?: Prisma.ChatConversationOrderByRelationAggregateInput
 }
 
 export type ProductWhereUniqueInput = Prisma.AtLeast<{
@@ -344,6 +346,7 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   wishlistedBy?: Prisma.WishlistListRelationFilter
   reviews?: Prisma.ReviewListRelationFilter
   views?: Prisma.ProductViewListRelationFilter
+  chatConversations?: Prisma.ChatConversationListRelationFilter
 }, "id" | "slug">
 
 export type ProductOrderByWithAggregationInput = {
@@ -405,6 +408,7 @@ export type ProductCreateInput = {
   wishlistedBy?: Prisma.WishlistCreateNestedManyWithoutProductInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutProductInput
   views?: Prisma.ProductViewCreateNestedManyWithoutProductInput
+  chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateInput = {
@@ -426,6 +430,7 @@ export type ProductUncheckedCreateInput = {
   wishlistedBy?: Prisma.WishlistUncheckedCreateNestedManyWithoutProductInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutProductInput
   views?: Prisma.ProductViewUncheckedCreateNestedManyWithoutProductInput
+  chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductUpdateInput = {
@@ -447,6 +452,7 @@ export type ProductUpdateInput = {
   wishlistedBy?: Prisma.WishlistUpdateManyWithoutProductNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutProductNestedInput
   views?: Prisma.ProductViewUpdateManyWithoutProductNestedInput
+  chatConversations?: Prisma.ChatConversationUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateInput = {
@@ -468,6 +474,7 @@ export type ProductUncheckedUpdateInput = {
   wishlistedBy?: Prisma.WishlistUncheckedUpdateManyWithoutProductNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutProductNestedInput
   views?: Prisma.ProductViewUncheckedUpdateManyWithoutProductNestedInput
+  chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateManyInput = {
@@ -589,6 +596,11 @@ export type ProductSumOrderByAggregateInput = {
 export type ProductScalarRelationFilter = {
   is?: Prisma.ProductWhereInput
   isNot?: Prisma.ProductWhereInput
+}
+
+export type ProductNullableScalarRelationFilter = {
+  is?: Prisma.ProductWhereInput | null
+  isNot?: Prisma.ProductWhereInput | null
 }
 
 export type ProductCreateNestedManyWithoutSellerInput = {
@@ -753,6 +765,22 @@ export type ProductUpdateOneRequiredWithoutReviewsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutReviewsInput, Prisma.ProductUpdateWithoutReviewsInput>, Prisma.ProductUncheckedUpdateWithoutReviewsInput>
 }
 
+export type ProductCreateNestedOneWithoutChatConversationsInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutChatConversationsInput, Prisma.ProductUncheckedCreateWithoutChatConversationsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutChatConversationsInput
+  connect?: Prisma.ProductWhereUniqueInput
+}
+
+export type ProductUpdateOneWithoutChatConversationsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutChatConversationsInput, Prisma.ProductUncheckedCreateWithoutChatConversationsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutChatConversationsInput
+  upsert?: Prisma.ProductUpsertWithoutChatConversationsInput
+  disconnect?: Prisma.ProductWhereInput | boolean
+  delete?: Prisma.ProductWhereInput | boolean
+  connect?: Prisma.ProductWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutChatConversationsInput, Prisma.ProductUpdateWithoutChatConversationsInput>, Prisma.ProductUncheckedUpdateWithoutChatConversationsInput>
+}
+
 export type ProductCreateWithoutSellerInput = {
   id?: string
   name: string
@@ -771,6 +799,7 @@ export type ProductCreateWithoutSellerInput = {
   wishlistedBy?: Prisma.WishlistCreateNestedManyWithoutProductInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutProductInput
   views?: Prisma.ProductViewCreateNestedManyWithoutProductInput
+  chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutSellerInput = {
@@ -791,6 +820,7 @@ export type ProductUncheckedCreateWithoutSellerInput = {
   wishlistedBy?: Prisma.WishlistUncheckedCreateNestedManyWithoutProductInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutProductInput
   views?: Prisma.ProductViewUncheckedCreateNestedManyWithoutProductInput
+  chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutSellerInput = {
@@ -856,6 +886,7 @@ export type ProductCreateWithoutCategoryInput = {
   wishlistedBy?: Prisma.WishlistCreateNestedManyWithoutProductInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutProductInput
   views?: Prisma.ProductViewCreateNestedManyWithoutProductInput
+  chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutCategoryInput = {
@@ -876,6 +907,7 @@ export type ProductUncheckedCreateWithoutCategoryInput = {
   wishlistedBy?: Prisma.WishlistUncheckedCreateNestedManyWithoutProductInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutProductInput
   views?: Prisma.ProductViewUncheckedCreateNestedManyWithoutProductInput
+  chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutCategoryInput = {
@@ -922,6 +954,7 @@ export type ProductCreateWithoutImagesInput = {
   wishlistedBy?: Prisma.WishlistCreateNestedManyWithoutProductInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutProductInput
   views?: Prisma.ProductViewCreateNestedManyWithoutProductInput
+  chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutImagesInput = {
@@ -942,6 +975,7 @@ export type ProductUncheckedCreateWithoutImagesInput = {
   wishlistedBy?: Prisma.WishlistUncheckedCreateNestedManyWithoutProductInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutProductInput
   views?: Prisma.ProductViewUncheckedCreateNestedManyWithoutProductInput
+  chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutImagesInput = {
@@ -978,6 +1012,7 @@ export type ProductUpdateWithoutImagesInput = {
   wishlistedBy?: Prisma.WishlistUpdateManyWithoutProductNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutProductNestedInput
   views?: Prisma.ProductViewUpdateManyWithoutProductNestedInput
+  chatConversations?: Prisma.ChatConversationUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutImagesInput = {
@@ -998,6 +1033,7 @@ export type ProductUncheckedUpdateWithoutImagesInput = {
   wishlistedBy?: Prisma.WishlistUncheckedUpdateManyWithoutProductNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutProductNestedInput
   views?: Prisma.ProductViewUncheckedUpdateManyWithoutProductNestedInput
+  chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutVariantsInput = {
@@ -1018,6 +1054,7 @@ export type ProductCreateWithoutVariantsInput = {
   wishlistedBy?: Prisma.WishlistCreateNestedManyWithoutProductInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutProductInput
   views?: Prisma.ProductViewCreateNestedManyWithoutProductInput
+  chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutVariantsInput = {
@@ -1038,6 +1075,7 @@ export type ProductUncheckedCreateWithoutVariantsInput = {
   wishlistedBy?: Prisma.WishlistUncheckedCreateNestedManyWithoutProductInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutProductInput
   views?: Prisma.ProductViewUncheckedCreateNestedManyWithoutProductInput
+  chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutVariantsInput = {
@@ -1074,6 +1112,7 @@ export type ProductUpdateWithoutVariantsInput = {
   wishlistedBy?: Prisma.WishlistUpdateManyWithoutProductNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutProductNestedInput
   views?: Prisma.ProductViewUpdateManyWithoutProductNestedInput
+  chatConversations?: Prisma.ChatConversationUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutVariantsInput = {
@@ -1094,6 +1133,7 @@ export type ProductUncheckedUpdateWithoutVariantsInput = {
   wishlistedBy?: Prisma.WishlistUncheckedUpdateManyWithoutProductNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutProductNestedInput
   views?: Prisma.ProductViewUncheckedUpdateManyWithoutProductNestedInput
+  chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutWishlistedByInput = {
@@ -1114,6 +1154,7 @@ export type ProductCreateWithoutWishlistedByInput = {
   variants?: Prisma.ProductVariantCreateNestedManyWithoutProductInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutProductInput
   views?: Prisma.ProductViewCreateNestedManyWithoutProductInput
+  chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutWishlistedByInput = {
@@ -1134,6 +1175,7 @@ export type ProductUncheckedCreateWithoutWishlistedByInput = {
   variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutProductInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutProductInput
   views?: Prisma.ProductViewUncheckedCreateNestedManyWithoutProductInput
+  chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutWishlistedByInput = {
@@ -1170,6 +1212,7 @@ export type ProductUpdateWithoutWishlistedByInput = {
   variants?: Prisma.ProductVariantUpdateManyWithoutProductNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutProductNestedInput
   views?: Prisma.ProductViewUpdateManyWithoutProductNestedInput
+  chatConversations?: Prisma.ChatConversationUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutWishlistedByInput = {
@@ -1190,6 +1233,7 @@ export type ProductUncheckedUpdateWithoutWishlistedByInput = {
   variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutProductNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutProductNestedInput
   views?: Prisma.ProductViewUncheckedUpdateManyWithoutProductNestedInput
+  chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutViewsInput = {
@@ -1210,6 +1254,7 @@ export type ProductCreateWithoutViewsInput = {
   variants?: Prisma.ProductVariantCreateNestedManyWithoutProductInput
   wishlistedBy?: Prisma.WishlistCreateNestedManyWithoutProductInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutProductInput
+  chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutViewsInput = {
@@ -1230,6 +1275,7 @@ export type ProductUncheckedCreateWithoutViewsInput = {
   variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutProductInput
   wishlistedBy?: Prisma.WishlistUncheckedCreateNestedManyWithoutProductInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutProductInput
+  chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutViewsInput = {
@@ -1266,6 +1312,7 @@ export type ProductUpdateWithoutViewsInput = {
   variants?: Prisma.ProductVariantUpdateManyWithoutProductNestedInput
   wishlistedBy?: Prisma.WishlistUpdateManyWithoutProductNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutProductNestedInput
+  chatConversations?: Prisma.ChatConversationUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutViewsInput = {
@@ -1286,6 +1333,7 @@ export type ProductUncheckedUpdateWithoutViewsInput = {
   variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutProductNestedInput
   wishlistedBy?: Prisma.WishlistUncheckedUpdateManyWithoutProductNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutProductNestedInput
+  chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutReviewsInput = {
@@ -1306,6 +1354,7 @@ export type ProductCreateWithoutReviewsInput = {
   variants?: Prisma.ProductVariantCreateNestedManyWithoutProductInput
   wishlistedBy?: Prisma.WishlistCreateNestedManyWithoutProductInput
   views?: Prisma.ProductViewCreateNestedManyWithoutProductInput
+  chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutReviewsInput = {
@@ -1326,6 +1375,7 @@ export type ProductUncheckedCreateWithoutReviewsInput = {
   variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutProductInput
   wishlistedBy?: Prisma.WishlistUncheckedCreateNestedManyWithoutProductInput
   views?: Prisma.ProductViewUncheckedCreateNestedManyWithoutProductInput
+  chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutReviewsInput = {
@@ -1362,6 +1412,7 @@ export type ProductUpdateWithoutReviewsInput = {
   variants?: Prisma.ProductVariantUpdateManyWithoutProductNestedInput
   wishlistedBy?: Prisma.WishlistUpdateManyWithoutProductNestedInput
   views?: Prisma.ProductViewUpdateManyWithoutProductNestedInput
+  chatConversations?: Prisma.ChatConversationUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutReviewsInput = {
@@ -1381,6 +1432,107 @@ export type ProductUncheckedUpdateWithoutReviewsInput = {
   images?: Prisma.ProductImageUncheckedUpdateManyWithoutProductNestedInput
   variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutProductNestedInput
   wishlistedBy?: Prisma.WishlistUncheckedUpdateManyWithoutProductNestedInput
+  views?: Prisma.ProductViewUncheckedUpdateManyWithoutProductNestedInput
+  chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutProductNestedInput
+}
+
+export type ProductCreateWithoutChatConversationsInput = {
+  id?: string
+  name: string
+  slug: string
+  brand?: string | null
+  description: string
+  price: number
+  discountPercent?: number
+  weight?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  seller: Prisma.SellerCreateNestedOneWithoutProductsInput
+  category: Prisma.CategoryCreateNestedOneWithoutProductsInput
+  images?: Prisma.ProductImageCreateNestedManyWithoutProductInput
+  variants?: Prisma.ProductVariantCreateNestedManyWithoutProductInput
+  wishlistedBy?: Prisma.WishlistCreateNestedManyWithoutProductInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutProductInput
+  views?: Prisma.ProductViewCreateNestedManyWithoutProductInput
+}
+
+export type ProductUncheckedCreateWithoutChatConversationsInput = {
+  id?: string
+  sellerId: string
+  categoryId: string
+  name: string
+  slug: string
+  brand?: string | null
+  description: string
+  price: number
+  discountPercent?: number
+  weight?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutProductInput
+  variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutProductInput
+  wishlistedBy?: Prisma.WishlistUncheckedCreateNestedManyWithoutProductInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutProductInput
+  views?: Prisma.ProductViewUncheckedCreateNestedManyWithoutProductInput
+}
+
+export type ProductCreateOrConnectWithoutChatConversationsInput = {
+  where: Prisma.ProductWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductCreateWithoutChatConversationsInput, Prisma.ProductUncheckedCreateWithoutChatConversationsInput>
+}
+
+export type ProductUpsertWithoutChatConversationsInput = {
+  update: Prisma.XOR<Prisma.ProductUpdateWithoutChatConversationsInput, Prisma.ProductUncheckedUpdateWithoutChatConversationsInput>
+  create: Prisma.XOR<Prisma.ProductCreateWithoutChatConversationsInput, Prisma.ProductUncheckedCreateWithoutChatConversationsInput>
+  where?: Prisma.ProductWhereInput
+}
+
+export type ProductUpdateToOneWithWhereWithoutChatConversationsInput = {
+  where?: Prisma.ProductWhereInput
+  data: Prisma.XOR<Prisma.ProductUpdateWithoutChatConversationsInput, Prisma.ProductUncheckedUpdateWithoutChatConversationsInput>
+}
+
+export type ProductUpdateWithoutChatConversationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  brand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  weight?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  seller?: Prisma.SellerUpdateOneRequiredWithoutProductsNestedInput
+  category?: Prisma.CategoryUpdateOneRequiredWithoutProductsNestedInput
+  images?: Prisma.ProductImageUpdateManyWithoutProductNestedInput
+  variants?: Prisma.ProductVariantUpdateManyWithoutProductNestedInput
+  wishlistedBy?: Prisma.WishlistUpdateManyWithoutProductNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutProductNestedInput
+  views?: Prisma.ProductViewUpdateManyWithoutProductNestedInput
+}
+
+export type ProductUncheckedUpdateWithoutChatConversationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sellerId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  brand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  discountPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  weight?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  images?: Prisma.ProductImageUncheckedUpdateManyWithoutProductNestedInput
+  variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutProductNestedInput
+  wishlistedBy?: Prisma.WishlistUncheckedUpdateManyWithoutProductNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutProductNestedInput
   views?: Prisma.ProductViewUncheckedUpdateManyWithoutProductNestedInput
 }
 
@@ -1417,6 +1569,7 @@ export type ProductUpdateWithoutSellerInput = {
   wishlistedBy?: Prisma.WishlistUpdateManyWithoutProductNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutProductNestedInput
   views?: Prisma.ProductViewUpdateManyWithoutProductNestedInput
+  chatConversations?: Prisma.ChatConversationUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutSellerInput = {
@@ -1437,6 +1590,7 @@ export type ProductUncheckedUpdateWithoutSellerInput = {
   wishlistedBy?: Prisma.WishlistUncheckedUpdateManyWithoutProductNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutProductNestedInput
   views?: Prisma.ProductViewUncheckedUpdateManyWithoutProductNestedInput
+  chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateManyWithoutSellerInput = {
@@ -1487,6 +1641,7 @@ export type ProductUpdateWithoutCategoryInput = {
   wishlistedBy?: Prisma.WishlistUpdateManyWithoutProductNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutProductNestedInput
   views?: Prisma.ProductViewUpdateManyWithoutProductNestedInput
+  chatConversations?: Prisma.ChatConversationUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutCategoryInput = {
@@ -1507,6 +1662,7 @@ export type ProductUncheckedUpdateWithoutCategoryInput = {
   wishlistedBy?: Prisma.WishlistUncheckedUpdateManyWithoutProductNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutProductNestedInput
   views?: Prisma.ProductViewUncheckedUpdateManyWithoutProductNestedInput
+  chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateManyWithoutCategoryInput = {
@@ -1535,6 +1691,7 @@ export type ProductCountOutputType = {
   wishlistedBy: number
   reviews: number
   views: number
+  chatConversations: number
 }
 
 export type ProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1543,6 +1700,7 @@ export type ProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   wishlistedBy?: boolean | ProductCountOutputTypeCountWishlistedByArgs
   reviews?: boolean | ProductCountOutputTypeCountReviewsArgs
   views?: boolean | ProductCountOutputTypeCountViewsArgs
+  chatConversations?: boolean | ProductCountOutputTypeCountChatConversationsArgs
 }
 
 /**
@@ -1590,6 +1748,13 @@ export type ProductCountOutputTypeCountViewsArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.ProductViewWhereInput
 }
 
+/**
+ * ProductCountOutputType without action
+ */
+export type ProductCountOutputTypeCountChatConversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChatConversationWhereInput
+}
+
 
 export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1612,6 +1777,7 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   wishlistedBy?: boolean | Prisma.Product$wishlistedByArgs<ExtArgs>
   reviews?: boolean | Prisma.Product$reviewsArgs<ExtArgs>
   views?: boolean | Prisma.Product$viewsArgs<ExtArgs>
+  chatConversations?: boolean | Prisma.Product$chatConversationsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["product"]>
 
@@ -1676,6 +1842,7 @@ export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   wishlistedBy?: boolean | Prisma.Product$wishlistedByArgs<ExtArgs>
   reviews?: boolean | Prisma.Product$reviewsArgs<ExtArgs>
   views?: boolean | Prisma.Product$viewsArgs<ExtArgs>
+  chatConversations?: boolean | Prisma.Product$chatConversationsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProductIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1697,6 +1864,7 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     wishlistedBy: Prisma.$WishlistPayload<ExtArgs>[]
     reviews: Prisma.$ReviewPayload<ExtArgs>[]
     views: Prisma.$ProductViewPayload<ExtArgs>[]
+    chatConversations: Prisma.$ChatConversationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2113,6 +2281,7 @@ export interface Prisma__ProductClient<T, Null = never, ExtArgs extends runtime.
   wishlistedBy<T extends Prisma.Product$wishlistedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$wishlistedByArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WishlistPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviews<T extends Prisma.Product$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   views<T extends Prisma.Product$viewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$viewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductViewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  chatConversations<T extends Prisma.Product$chatConversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$chatConversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2673,6 +2842,30 @@ export type Product$viewsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.ProductViewScalarFieldEnum | Prisma.ProductViewScalarFieldEnum[]
+}
+
+/**
+ * Product.chatConversations
+ */
+export type Product$chatConversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChatConversation
+   */
+  select?: Prisma.ChatConversationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChatConversation
+   */
+  omit?: Prisma.ChatConversationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChatConversationInclude<ExtArgs> | null
+  where?: Prisma.ChatConversationWhereInput
+  orderBy?: Prisma.ChatConversationOrderByWithRelationInput | Prisma.ChatConversationOrderByWithRelationInput[]
+  cursor?: Prisma.ChatConversationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChatConversationScalarFieldEnum | Prisma.ChatConversationScalarFieldEnum[]
 }
 
 /**

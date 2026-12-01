@@ -59,6 +59,12 @@ export default async function SellerDashboardPage() {
         >
           Kelola Produk
         </Link>
+        <Link
+          href="/chat"
+          className="rounded-md border px-4 py-2 text-sm"
+        >
+          Pesan Pembeli
+        </Link>
       </div>
     </div>
   );

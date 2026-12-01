@@ -225,6 +225,7 @@ export type SellerWhereInput = {
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   products?: Prisma.ProductListRelationFilter
   orders?: Prisma.OrderListRelationFilter
+  chatConversations?: Prisma.ChatConversationListRelationFilter
 }
 
 export type SellerOrderByWithRelationInput = {
@@ -241,6 +242,7 @@ export type SellerOrderByWithRelationInput = {
   user?: Prisma.UserOrderByWithRelationInput
   products?: Prisma.ProductOrderByRelationAggregateInput
   orders?: Prisma.OrderOrderByRelationAggregateInput
+  chatConversations?: Prisma.ChatConversationOrderByRelationAggregateInput
 }
 
 export type SellerWhereUniqueInput = Prisma.AtLeast<{
@@ -260,6 +262,7 @@ export type SellerWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   products?: Prisma.ProductListRelationFilter
   orders?: Prisma.OrderListRelationFilter
+  chatConversations?: Prisma.ChatConversationListRelationFilter
 }, "id" | "userId">
 
 export type SellerOrderByWithAggregationInput = {
@@ -307,6 +310,7 @@ export type SellerCreateInput = {
   user: Prisma.UserCreateNestedOneWithoutSellerInput
   products?: Prisma.ProductCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutSellerInput
 }
 
 export type SellerUncheckedCreateInput = {
@@ -322,6 +326,7 @@ export type SellerUncheckedCreateInput = {
   storePostalCode?: string | null
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutSellerInput
 }
 
 export type SellerUpdateInput = {
@@ -337,6 +342,7 @@ export type SellerUpdateInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutSellerNestedInput
   products?: Prisma.ProductUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  chatConversations?: Prisma.ChatConversationUpdateManyWithoutSellerNestedInput
 }
 
 export type SellerUncheckedUpdateInput = {
@@ -352,6 +358,7 @@ export type SellerUncheckedUpdateInput = {
   storePostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   products?: Prisma.ProductUncheckedUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutSellerNestedInput
 }
 
 export type SellerCreateManyInput = {
@@ -501,6 +508,20 @@ export type SellerUpdateOneRequiredWithoutOrdersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SellerUpdateToOneWithWhereWithoutOrdersInput, Prisma.SellerUpdateWithoutOrdersInput>, Prisma.SellerUncheckedUpdateWithoutOrdersInput>
 }
 
+export type SellerCreateNestedOneWithoutChatConversationsInput = {
+  create?: Prisma.XOR<Prisma.SellerCreateWithoutChatConversationsInput, Prisma.SellerUncheckedCreateWithoutChatConversationsInput>
+  connectOrCreate?: Prisma.SellerCreateOrConnectWithoutChatConversationsInput
+  connect?: Prisma.SellerWhereUniqueInput
+}
+
+export type SellerUpdateOneRequiredWithoutChatConversationsNestedInput = {
+  create?: Prisma.XOR<Prisma.SellerCreateWithoutChatConversationsInput, Prisma.SellerUncheckedCreateWithoutChatConversationsInput>
+  connectOrCreate?: Prisma.SellerCreateOrConnectWithoutChatConversationsInput
+  upsert?: Prisma.SellerUpsertWithoutChatConversationsInput
+  connect?: Prisma.SellerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SellerUpdateToOneWithWhereWithoutChatConversationsInput, Prisma.SellerUpdateWithoutChatConversationsInput>, Prisma.SellerUncheckedUpdateWithoutChatConversationsInput>
+}
+
 export type SellerCreateWithoutUserInput = {
   id?: string
   storeName: string
@@ -513,6 +534,7 @@ export type SellerCreateWithoutUserInput = {
   storePostalCode?: string | null
   products?: Prisma.ProductCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutSellerInput
 }
 
 export type SellerUncheckedCreateWithoutUserInput = {
@@ -527,6 +549,7 @@ export type SellerUncheckedCreateWithoutUserInput = {
   storePostalCode?: string | null
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutSellerInput
 }
 
 export type SellerCreateOrConnectWithoutUserInput = {
@@ -557,6 +580,7 @@ export type SellerUpdateWithoutUserInput = {
   storePostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   products?: Prisma.ProductUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  chatConversations?: Prisma.ChatConversationUpdateManyWithoutSellerNestedInput
 }
 
 export type SellerUncheckedUpdateWithoutUserInput = {
@@ -571,6 +595,7 @@ export type SellerUncheckedUpdateWithoutUserInput = {
   storePostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   products?: Prisma.ProductUncheckedUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutSellerNestedInput
 }
 
 export type SellerCreateWithoutProductsInput = {
@@ -585,6 +610,7 @@ export type SellerCreateWithoutProductsInput = {
   storePostalCode?: string | null
   user: Prisma.UserCreateNestedOneWithoutSellerInput
   orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+  chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutSellerInput
 }
 
 export type SellerUncheckedCreateWithoutProductsInput = {
@@ -599,6 +625,7 @@ export type SellerUncheckedCreateWithoutProductsInput = {
   storeCity?: string | null
   storePostalCode?: string | null
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+  chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutSellerInput
 }
 
 export type SellerCreateOrConnectWithoutProductsInput = {
@@ -629,6 +656,7 @@ export type SellerUpdateWithoutProductsInput = {
   storePostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutSellerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+  chatConversations?: Prisma.ChatConversationUpdateManyWithoutSellerNestedInput
 }
 
 export type SellerUncheckedUpdateWithoutProductsInput = {
@@ -643,6 +671,7 @@ export type SellerUncheckedUpdateWithoutProductsInput = {
   storeCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storePostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
+  chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutSellerNestedInput
 }
 
 export type SellerCreateWithoutOrdersInput = {
@@ -657,6 +686,7 @@ export type SellerCreateWithoutOrdersInput = {
   storePostalCode?: string | null
   user: Prisma.UserCreateNestedOneWithoutSellerInput
   products?: Prisma.ProductCreateNestedManyWithoutSellerInput
+  chatConversations?: Prisma.ChatConversationCreateNestedManyWithoutSellerInput
 }
 
 export type SellerUncheckedCreateWithoutOrdersInput = {
@@ -671,6 +701,7 @@ export type SellerUncheckedCreateWithoutOrdersInput = {
   storeCity?: string | null
   storePostalCode?: string | null
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutSellerInput
+  chatConversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutSellerInput
 }
 
 export type SellerCreateOrConnectWithoutOrdersInput = {
@@ -701,6 +732,7 @@ export type SellerUpdateWithoutOrdersInput = {
   storePostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutSellerNestedInput
   products?: Prisma.ProductUpdateManyWithoutSellerNestedInput
+  chatConversations?: Prisma.ChatConversationUpdateManyWithoutSellerNestedInput
 }
 
 export type SellerUncheckedUpdateWithoutOrdersInput = {
@@ -715,6 +747,83 @@ export type SellerUncheckedUpdateWithoutOrdersInput = {
   storeCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storePostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   products?: Prisma.ProductUncheckedUpdateManyWithoutSellerNestedInput
+  chatConversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutSellerNestedInput
+}
+
+export type SellerCreateWithoutChatConversationsInput = {
+  id?: string
+  storeName: string
+  storeLogo?: string | null
+  description?: string | null
+  isApproved?: boolean
+  createdAt?: Date | string
+  storeAddress?: string | null
+  storeCity?: string | null
+  storePostalCode?: string | null
+  user: Prisma.UserCreateNestedOneWithoutSellerInput
+  products?: Prisma.ProductCreateNestedManyWithoutSellerInput
+  orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
+}
+
+export type SellerUncheckedCreateWithoutChatConversationsInput = {
+  id?: string
+  userId: string
+  storeName: string
+  storeLogo?: string | null
+  description?: string | null
+  isApproved?: boolean
+  createdAt?: Date | string
+  storeAddress?: string | null
+  storeCity?: string | null
+  storePostalCode?: string | null
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutSellerInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
+}
+
+export type SellerCreateOrConnectWithoutChatConversationsInput = {
+  where: Prisma.SellerWhereUniqueInput
+  create: Prisma.XOR<Prisma.SellerCreateWithoutChatConversationsInput, Prisma.SellerUncheckedCreateWithoutChatConversationsInput>
+}
+
+export type SellerUpsertWithoutChatConversationsInput = {
+  update: Prisma.XOR<Prisma.SellerUpdateWithoutChatConversationsInput, Prisma.SellerUncheckedUpdateWithoutChatConversationsInput>
+  create: Prisma.XOR<Prisma.SellerCreateWithoutChatConversationsInput, Prisma.SellerUncheckedCreateWithoutChatConversationsInput>
+  where?: Prisma.SellerWhereInput
+}
+
+export type SellerUpdateToOneWithWhereWithoutChatConversationsInput = {
+  where?: Prisma.SellerWhereInput
+  data: Prisma.XOR<Prisma.SellerUpdateWithoutChatConversationsInput, Prisma.SellerUncheckedUpdateWithoutChatConversationsInput>
+}
+
+export type SellerUpdateWithoutChatConversationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  storeName?: Prisma.StringFieldUpdateOperationsInput | string
+  storeLogo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isApproved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storeAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storeCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storePostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  user?: Prisma.UserUpdateOneRequiredWithoutSellerNestedInput
+  products?: Prisma.ProductUpdateManyWithoutSellerNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
+}
+
+export type SellerUncheckedUpdateWithoutChatConversationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  storeName?: Prisma.StringFieldUpdateOperationsInput | string
+  storeLogo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isApproved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storeAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storeCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storePostalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  products?: Prisma.ProductUncheckedUpdateManyWithoutSellerNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
 }
 
 
@@ -725,11 +834,13 @@ export type SellerUncheckedUpdateWithoutOrdersInput = {
 export type SellerCountOutputType = {
   products: number
   orders: number
+  chatConversations: number
 }
 
 export type SellerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   products?: boolean | SellerCountOutputTypeCountProductsArgs
   orders?: boolean | SellerCountOutputTypeCountOrdersArgs
+  chatConversations?: boolean | SellerCountOutputTypeCountChatConversationsArgs
 }
 
 /**
@@ -756,6 +867,13 @@ export type SellerCountOutputTypeCountOrdersArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.OrderWhereInput
 }
 
+/**
+ * SellerCountOutputType without action
+ */
+export type SellerCountOutputTypeCountChatConversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChatConversationWhereInput
+}
+
 
 export type SellerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -771,6 +889,7 @@ export type SellerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   products?: boolean | Prisma.Seller$productsArgs<ExtArgs>
   orders?: boolean | Prisma.Seller$ordersArgs<ExtArgs>
+  chatConversations?: boolean | Prisma.Seller$chatConversationsArgs<ExtArgs>
   _count?: boolean | Prisma.SellerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["seller"]>
 
@@ -820,6 +939,7 @@ export type SellerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   products?: boolean | Prisma.Seller$productsArgs<ExtArgs>
   orders?: boolean | Prisma.Seller$ordersArgs<ExtArgs>
+  chatConversations?: boolean | Prisma.Seller$chatConversationsArgs<ExtArgs>
   _count?: boolean | Prisma.SellerCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SellerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -835,6 +955,7 @@ export type $SellerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     user: Prisma.$UserPayload<ExtArgs>
     products: Prisma.$ProductPayload<ExtArgs>[]
     orders: Prisma.$OrderPayload<ExtArgs>[]
+    chatConversations: Prisma.$ChatConversationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1244,6 +1365,7 @@ export interface Prisma__SellerClient<T, Null = never, ExtArgs extends runtime.T
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   products<T extends Prisma.Seller$productsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Seller$productsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orders<T extends Prisma.Seller$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Seller$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  chatConversations<T extends Prisma.Seller$chatConversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Seller$chatConversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1729,6 +1851,30 @@ export type Seller$ordersArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.OrderScalarFieldEnum | Prisma.OrderScalarFieldEnum[]
+}
+
+/**
+ * Seller.chatConversations
+ */
+export type Seller$chatConversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChatConversation
+   */
+  select?: Prisma.ChatConversationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChatConversation
+   */
+  omit?: Prisma.ChatConversationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChatConversationInclude<ExtArgs> | null
+  where?: Prisma.ChatConversationWhereInput
+  orderBy?: Prisma.ChatConversationOrderByWithRelationInput | Prisma.ChatConversationOrderByWithRelationInput[]
+  cursor?: Prisma.ChatConversationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChatConversationScalarFieldEnum | Prisma.ChatConversationScalarFieldEnum[]
 }
 
 /**

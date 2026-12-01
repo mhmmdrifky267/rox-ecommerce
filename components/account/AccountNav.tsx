@@ -10,6 +10,7 @@ import { usePathname } from "next/navigation";
 const ITEMS = [
   { href: "/profile", label: "Profil" },
   { href: "/orders", label: "Pesanan" },
+  { href: "/chat", label: "Pesan" },
   { href: "/notifications", label: "Notifikasi" },
 ];
 

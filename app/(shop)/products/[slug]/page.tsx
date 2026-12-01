@@ -106,6 +106,7 @@ export default async function ProductDetailPage({
         storeName={product.seller.storeName}
         storeLogo={product.seller.storeLogo}
         products={storeProducts}
+        productId={product.id}
       />
 
       {/* ---- Ulasan ---- */}

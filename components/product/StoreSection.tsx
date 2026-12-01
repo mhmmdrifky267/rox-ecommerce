@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ProductCard } from "./ProductCard";
+import { ChatStartButton } from "@/components/chat/ChatStartButton";
 
 type StoreProduct = {
   id: string;
@@ -16,6 +17,7 @@ type StoreSectionProps = {
   storeName: string;
   storeLogo?: string | null;
   products: StoreProduct[];
+  productId?: string;
 };
 
 export function StoreSection({
@@ -23,6 +25,7 @@ export function StoreSection({
   storeName,
   storeLogo,
   products,
+  productId,
 }: StoreSectionProps) {
   return (
     <div className="mt-12 rounded-lg border p-5">
@@ -48,12 +51,15 @@ export function StoreSection({
           </div>
         </Link>
 
-        <Link
-          href={`/store/${sellerId}`}
-          className="rounded-md border px-4 py-1.5 text-sm hover:bg-gray-50"
-        >
-          Kunjungi Toko
-        </Link>
+        <div className="flex items-center gap-2">
+          <ChatStartButton sellerId={sellerId} productId={productId} className="flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm hover:bg-gray-50" />
+          <Link
+            href={`/store/${sellerId}`}
+            className="rounded-md border px-4 py-1.5 text-sm hover:bg-gray-50"
+          >
+            Kunjungi Toko
+          </Link>
+        </div>
       </div>
 
       {products.length > 0 && (

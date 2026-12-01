@@ -121,3 +121,13 @@ export type Review = Prisma.ReviewModel
  * 
  */
 export type Notification = Prisma.NotificationModel
+/**
+ * Model ChatConversation
+ * 
+ */
+export type ChatConversation = Prisma.ChatConversationModel
+/**
+ * Model ChatMessage
+ * 
+ */
+export type ChatMessage = Prisma.ChatMessageModel
