@@ -1,6 +1,7 @@
 // app/(shop)/orders/[id]/page.tsx
 
 import { notFound, redirect } from "next/navigation";
+import Link from "next/link";
 import { auth } from "@/auth";
 import { getOrderById } from "@/services/order.service";
 import { canUserReviewProduct, hasUserReviewedProduct } from "@/services/review.service";
@@ -30,9 +31,6 @@ export default async function OrderDetailPage({
   const order = await getOrderById(id, session.user.id);
   if (!order) notFound();
 
-  // Untuk pesanan yang sudah selesai, cek status review tiap produk —
-  // dilakukan di Server Component supaya tidak perlu loading state
-  // tambahan di client saat halaman pertama kali dibuka.
   const reviewStatus = new Map<string, "can_review" | "reviewed" | "cannot_review">();
 
   if (order.status === "COMPLETED") {
@@ -51,113 +49,147 @@ export default async function OrderDetailPage({
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
       <AccountNav />
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Detail Pesanan</h1>
-        <span className="rounded-full bg-gray-100 px-3 py-1 text-sm">
-          {statusLabel[order.status] ?? order.status}
-        </span>
-      </div>
 
-      <div className="mb-4 rounded-md border p-4">
-        <p className="text-sm text-gray-500">Toko</p>
-        <p className="font-medium">{order.seller.storeName}</p>
-      </div>
-
-      <div className="mb-4 rounded-md border p-4">
-        <p className="mb-2 text-sm font-medium">Alamat Pengiriman</p>
-        <p className="text-sm text-gray-600">
-          {order.address.recipient} — {order.address.fullAddress},{" "}
-          {order.address.city} {order.address.postalCode}
-        </p>
-        {order.courierName && (
-          <p className="mt-1 text-sm text-gray-500">
-            Kurir: {order.courierName.toUpperCase()} - {order.courierService}
-          </p>
-        )}
-      </div>
-
-      <div className="mb-4 rounded-md border p-4">
-        <p className="mb-2 text-sm font-medium">Produk</p>
-        <div className="space-y-2">
-          {order.items.map((item) => (
-            <div key={item.id} className="flex justify-between text-sm">
-              <span>
-                {item.variant.product.name} x{item.qty}
-              </span>
-              <span>
-                Rp{(item.priceAtOrder * item.qty).toLocaleString("id-ID")}
-              </span>
-            </div>
-          ))}
+      <div className="section-title mb-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <span>Detail Pesanan</span>
+          <span className="tag tag-ghost" style={{ paddingLeft: "12px" }}>
+            {statusLabel[order.status] ?? order.status}
+          </span>
         </div>
-
-        <div className="mt-3 space-y-1 border-t pt-3 text-sm">
-          <div className="flex justify-between">
-            <span>Subtotal</span>
-            <span>Rp{order.itemsTotal.toLocaleString("id-ID")}</span>
-          </div>
-          <div className="flex justify-between">
-            <span>Ongkir</span>
-            <span>Rp{order.shippingCost.toLocaleString("id-ID")}</span>
-          </div>
-          <div className="flex justify-between font-semibold">
-            <span>Total</span>
-            <span>Rp{order.totalPrice.toLocaleString("id-ID")}</span>
-          </div>
-        </div>
+        <Link href="/orders" className="see-all">
+          ← Semua Pesanan
+        </Link>
       </div>
 
-      {/* ---- Aksi untuk pesanan yang belum dibayar ---- */}
-      {order.status === "PENDING" && (
-        <div
-          className="mb-4 flex flex-wrap items-start justify-between gap-3 p-4"
-          style={{ border: "1px dashed var(--line)", borderRadius: "4px" }}
-        >
-          <p className="text-[12.5px]" style={{ color: "var(--gray)" }}>
-            Pesanan ini belum dibayar. Selesaikan pembayaran atau batalkan pesanan.
-          </p>
-          <div className="flex items-start gap-2">
-            <CancelOrderButton orderId={order.id} />
-            <PayOrderButton orderId={order.id} />
-          </div>
-        </div>
-      )}
-
-      {/* ---- Review, hanya untuk pesanan yang sudah selesai ---- */}
-      {order.status === "COMPLETED" && (
-        <div className="space-y-3">
-          {order.items.map((item) => {
-            const productId = item.variant.product.id;
-            const status = reviewStatus.get(productId);
-
-            if (status === "reviewed") {
-              return (
-                <p
-                  key={item.id}
-                  className="rounded-md bg-gray-50 px-3 py-2 text-sm text-gray-500"
-                >
-                  ✓ Kamu sudah mengulas {item.variant.product.name}
-                </p>
-              );
-            }
-
-            if (status === "can_review") {
-              return (
-                <div key={item.id}>
-                  <p className="mb-1 text-sm text-gray-500">
+      <div className="grid gap-6 md:grid-cols-[1.15fr_0.85fr] md:items-start">
+        <div className="space-y-4">
+          <section
+            className="rounded-md border p-5"
+            style={{ borderColor: "var(--line)", background: "#fff" }}
+          >
+            <p className="font-mono mb-3 text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--gray)" }}>
+              Manifest Produk ({order.items.length} item)
+            </p>
+            <div className="divide-y divide-dashed" style={{ borderColor: "var(--line)" }}>
+              {order.items.map((item) => (
+                <div key={item.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 text-sm">
+                  <span className="min-w-0 flex-1 font-medium">
                     {item.variant.product.name}
-                  </p>
-                  <ReviewForm productId={productId} />
+                    <span className="font-mono ml-2 text-[11px]" style={{ color: "var(--gray)" }}>
+                      ×{item.qty}
+                    </span>
+                  </span>
+                  <span className="font-mono shrink-0 font-semibold">
+                    Rp{(item.priceAtOrder * item.qty).toLocaleString("id-ID")}
+                  </span>
                 </div>
-              );
-            }
+              ))}
+            </div>
 
-            return null; // status "cannot_review" — tidak tampilkan apa-apa
-          })}
+            <hr className="divider-dash my-4" />
+
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span style={{ color: "var(--gray)" }}>Subtotal</span>
+                <span className="font-mono">Rp{order.itemsTotal.toLocaleString("id-ID")}</span>
+              </div>
+              <div className="flex justify-between">
+                <span style={{ color: "var(--gray)" }}>Ongkir</span>
+                <span className="font-mono">Rp{order.shippingCost.toLocaleString("id-ID")}</span>
+              </div>
+              <div className="flex justify-between border-t pt-2 text-base font-bold" style={{ borderColor: "var(--line)" }}>
+                <span>Total</span>
+                <span className="font-mono">Rp{order.totalPrice.toLocaleString("id-ID")}</span>
+              </div>
+            </div>
+          </section>
+
+          {/* ---- Review, hanya untuk pesanan yang sudah selesai ---- */}
+          {order.status === "COMPLETED" && (
+            <div className="space-y-3">
+              {order.items.map((item) => {
+                const productId = item.variant.product.id;
+                const status = reviewStatus.get(productId);
+
+                if (status === "reviewed") {
+                  return (
+                    <p
+                      key={item.id}
+                      className="rounded-sm border px-4 py-3 text-sm"
+                      style={{ borderColor: "var(--line)", background: "var(--paper)", color: "var(--moss)" }}
+                    >
+                      ✓ Kamu sudah mengulas {item.variant.product.name}
+                    </p>
+                  );
+                }
+
+                if (status === "can_review") {
+                  return (
+                    <div
+                      key={item.id}
+                      className="rounded-md border p-4"
+                      style={{ borderColor: "var(--line)", background: "var(--paper)" }}
+                    >
+                      <p className="mb-2 text-sm font-semibold">{item.variant.product.name}</p>
+                      <ReviewForm productId={productId} />
+                    </div>
+                  );
+                }
+
+                return null;
+              })}
+            </div>
+          )}
         </div>
-      )}
+
+        <div className="space-y-4">
+          <section
+            className="rounded-md border p-5"
+            style={{ borderColor: "var(--line)", background: "var(--paper)" }}
+          >
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--gray)" }}>
+              Toko Pengirim
+            </p>
+            <p className="font-display mt-1 text-base font-extrabold">{order.seller.storeName}</p>
+          </section>
+
+          <section
+            className="rounded-md border p-5"
+            style={{ borderColor: "var(--line)", background: "var(--paper)" }}
+          >
+            <p className="font-mono mb-2 text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--gray)" }}>
+              Alamat &amp; Pengiriman
+            </p>
+            <p className="text-sm font-medium">{order.address.recipient}</p>
+            <p className="mt-1 text-sm leading-relaxed" style={{ color: "var(--gray)" }}>
+              {order.address.fullAddress}, {order.address.city} {order.address.postalCode}
+            </p>
+            {order.courierName && (
+              <p className="font-mono mt-3 border-t border-dashed pt-2.5 text-[11.5px]" style={{ borderColor: "var(--line)", color: "var(--stamp-blue)" }}>
+                Kurir: {order.courierName.toUpperCase()} - {order.courierService}
+              </p>
+            )}
+          </section>
+
+          {order.status === "PENDING" && (
+            <section
+              className="rounded-md border border-dashed p-5"
+              style={{ borderColor: "var(--line)", background: "var(--paper)" }}
+            >
+              <p className="mb-3 text-[13px]" style={{ color: "var(--gray)" }}>
+                Pesanan ini belum dibayar. Selesaikan pembayaran atau batalkan pesanan.
+              </p>
+              <div className="flex flex-wrap items-start gap-2.5">
+                <CancelOrderButton orderId={order.id} />
+                <PayOrderButton orderId={order.id} />
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

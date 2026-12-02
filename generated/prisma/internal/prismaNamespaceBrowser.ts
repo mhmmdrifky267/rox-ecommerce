@@ -68,7 +68,9 @@ export const ModelName = {
   Review: 'Review',
   Notification: 'Notification',
   ChatConversation: 'ChatConversation',
-  ChatMessage: 'ChatMessage'
+  ChatMessage: 'ChatMessage',
+  PasswordResetToken: 'PasswordResetToken',
+  PasswordResetRateLimit: 'PasswordResetRateLimit'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -95,6 +97,7 @@ export const UserScalarFieldEnum = {
   emailVerified: 'emailVerified',
   avatar: 'avatar',
   role: 'role',
+  authVersion: 'authVersion',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -311,6 +314,27 @@ export const ChatMessageScalarFieldEnum = {
 } as const
 
 export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum]
+
+
+export const PasswordResetTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
+
+
+export const PasswordResetRateLimitScalarFieldEnum = {
+  key: 'key',
+  count: 'count',
+  windowStartedAt: 'windowStartedAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type PasswordResetRateLimitScalarFieldEnum = (typeof PasswordResetRateLimitScalarFieldEnum)[keyof typeof PasswordResetRateLimitScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -21,7 +21,6 @@ export function AddressManager({
   initialAddresses: Address[];
 }) {
   const [addresses, setAddresses] = useState(initialAddresses);
-  // "add" = form tambah baru, string = sedang edit address dengan id itu, null = form tertutup
   const [formMode, setFormMode] = useState<"add" | string | null>(null);
 
   async function refetch() {
@@ -38,11 +37,14 @@ export function AddressManager({
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-bold">Alamat Saya</h2>
+        <p className="font-mono text-[10.5px] uppercase tracking-wider" style={{ color: "var(--gray)" }}>
+          {addresses.length} alamat tersimpan
+        </p>
         {formMode === null && (
           <button
             onClick={() => setFormMode("add")}
-            className="text-sm text-blue-600"
+            className="tag tag-blue"
+            style={{ paddingLeft: "12px" }}
           >
             + Tambah Alamat
           </button>
@@ -50,7 +52,10 @@ export function AddressManager({
       </div>
 
       {formMode === "add" && (
-        <div className="mb-4 rounded-md border p-4">
+        <div
+          className="mb-4 rounded-sm border p-4"
+          style={{ borderColor: "var(--line)", background: "#fff" }}
+        >
           <AddressForm
             onSuccess={() => {
               setFormMode(null);
@@ -64,7 +69,11 @@ export function AddressManager({
       <div className="space-y-3">
         {addresses.map((address) =>
           formMode === address.id ? (
-            <div key={address.id} className="rounded-md border p-4">
+            <div
+              key={address.id}
+              className="rounded-sm border p-4"
+              style={{ borderColor: "var(--line)", background: "#fff" }}
+            >
               <AddressForm
                 initialData={address}
                 onSuccess={() => {
@@ -75,35 +84,44 @@ export function AddressManager({
               />
             </div>
           ) : (
-            <div key={address.id} className="rounded-md border p-4">
-              <div className="flex items-start justify-between">
-                <div>
+            <div
+              key={address.id}
+              className="rounded-sm border p-3.5"
+              style={{ borderColor: "var(--line)", background: "#fff" }}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <p className="font-medium">{address.label}</p>
+                    <p className="text-[13.5px] font-semibold">{address.label}</p>
                     {address.isDefault && (
-                      <span className="rounded-full bg-black px-2 py-0.5 text-xs text-white">
+                      <span
+                        className="font-mono rounded-[2px] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white"
+                        style={{ background: "var(--ink)" }}
+                      >
                         Utama
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-sm">
+                  <p className="mt-1 text-[13px]">
                     {address.recipient} · {address.phone}
                   </p>
-                  <p className="text-sm text-gray-600">
+                  <p className="mt-0.5 text-[12.5px] leading-snug" style={{ color: "var(--gray)" }}>
                     {address.fullAddress}, {address.city} {address.postalCode}
                   </p>
                 </div>
 
-                <div className="flex gap-3 text-sm">
+                <div className="font-mono flex shrink-0 gap-3 text-[11px] uppercase">
                   <button
                     onClick={() => setFormMode(address.id)}
-                    className="text-blue-600"
+                    style={{ color: "var(--stamp-blue)" }}
+                    className="hover:underline"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDelete(address.id)}
-                    className="text-red-600"
+                    style={{ color: "var(--stamp-red)" }}
+                    className="hover:underline"
                   >
                     Hapus
                   </button>
@@ -114,7 +132,10 @@ export function AddressManager({
         )}
 
         {addresses.length === 0 && formMode !== "add" && (
-          <p className="text-sm text-gray-500">
+          <p
+            className="rounded-sm border border-dashed py-6 text-center text-[13px]"
+            style={{ borderColor: "var(--line)", color: "var(--gray)" }}
+          >
             Belum ada alamat tersimpan.
           </p>
         )}

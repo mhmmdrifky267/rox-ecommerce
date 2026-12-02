@@ -52,20 +52,24 @@ export function WishlistButton({
   return (
     <div className="relative flex justify-center">
       <button
+        type="button"
         onClick={handleToggle}
         disabled={loading}
         aria-label={wishlisted ? "Hapus dari wishlist" : "Tambah ke wishlist"}
         aria-pressed={wishlisted}
-        className={`flex h-11 w-11 items-center justify-center rounded-md border disabled:opacity-50 ${
-          wishlisted ? "border-red-500 text-red-500" : "border-gray-300 text-gray-500"
-        }`}
+        className="flex h-11 w-11 items-center justify-center rounded-[3px] border bg-white transition-colors hover:border-[var(--ink)] disabled:opacity-50"
+        style={{
+          borderColor: wishlisted ? "var(--stamp-red)" : "var(--line)",
+          color: wishlisted ? "var(--stamp-red)" : "var(--gray)",
+        }}
       >
-        <Heart size={20} fill={wishlisted ? "currentColor" : "none"} />
+        <Heart size={19} fill={wishlisted ? "currentColor" : "none"} />
       </button>
       {error && (
         <p
           role="alert"
-          className="absolute right-0 top-full z-10 mt-1 w-48 rounded bg-white p-2 text-xs text-red-600 shadow"
+          className="absolute right-0 top-full z-10 mt-1 w-48 rounded border bg-white p-2 text-xs shadow"
+          style={{ borderColor: "var(--line)", color: "var(--stamp-red)" }}
         >
           {error}
         </p>

@@ -70,72 +70,70 @@ export default function SellerProfilePage() {
     setSuccess(true);
   }
 
-  if (loading) return <div className="py-10 text-center">Memuat...</div>;
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
+        <p className="font-mono text-xs uppercase tracking-wider" style={{ color: "var(--gray)" }}>
+          Memuat profil toko...
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-10 sm:px-6">
-      <h1 className="mb-2 text-2xl font-bold">Profil Toko</h1>
-      <p className="mb-6 text-sm text-gray-500">
-        Lengkapi alamat toko kamu — ini dipakai untuk menghitung ongkos
-        kirim ke pembeli. Tanpa ini, produk kamu tidak bisa dibeli.
+    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+      <div className="section-title mb-4">
+        <span>Profil Toko</span>
+      </div>
+      <p className="mb-6 text-[13.5px]" style={{ color: "var(--gray)" }}>
+        Lengkapi alamat toko kamu — dipakai untuk menghitung ongkos kirim ke pembeli.
+        Tanpa ini, produk kamu tidak bisa dibeli.
       </p>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="mb-1 block text-sm font-medium">Nama Toko</label>
+      <form
+        onSubmit={handleSubmit}
+        className="rounded-md border p-5 sm:p-6"
+        style={{ background: "var(--paper)", borderColor: "var(--line)" }}
+      >
+        <div className="field">
+          <label>Nama Toko</label>
           <input
             required
             value={form.storeName}
             onChange={(e) => setForm({ ...form, storeName: e.target.value })}
-            className="w-full rounded-md border px-3 py-2"
           />
         </div>
 
-        <div>
-          <label className="mb-1 block text-sm font-medium">
-            Deskripsi Toko
-          </label>
+        <div className="field">
+          <label>Deskripsi Toko</label>
           <textarea
             rows={3}
             value={form.description}
-            onChange={(e) =>
-              setForm({ ...form, description: e.target.value })
-            }
-            className="w-full rounded-md border px-3 py-2"
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
           />
         </div>
 
-        <div>
-          <label className="mb-1 block text-sm font-medium">
-            Alamat Lengkap Gudang/Toko
-          </label>
+        <div className="field">
+          <label>Alamat Lengkap Gudang / Toko</label>
           <textarea
             required
             rows={2}
             value={form.storeAddress}
-            onChange={(e) =>
-              setForm({ ...form, storeAddress: e.target.value })
-            }
-            className="w-full rounded-md border px-3 py-2"
+            onChange={(e) => setForm({ ...form, storeAddress: e.target.value })}
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium">Kota</label>
+        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <div className="field">
+            <label>Kota</label>
             <input
               required
               value={form.storeCity}
-              onChange={(e) =>
-                setForm({ ...form, storeCity: e.target.value })
-              }
-              className="w-full rounded-md border px-3 py-2"
+              onChange={(e) => setForm({ ...form, storeCity: e.target.value })}
             />
           </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium">
-              Kode Pos
-            </label>
+          <div className="field">
+            <label>Kode Pos</label>
             <input
               required
               placeholder="cth. 40123"
@@ -143,22 +141,23 @@ export default function SellerProfilePage() {
               onChange={(e) =>
                 setForm({ ...form, storePostalCode: e.target.value })
               }
-              className="w-full rounded-md border px-3 py-2"
             />
           </div>
         </div>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && (
+          <p className="mb-4 text-[13px]" style={{ color: "var(--stamp-red)" }}>
+            {error}
+          </p>
+        )}
         {success && (
-          <p className="text-sm text-green-600">Profil toko tersimpan!</p>
+          <p className="mb-4 text-[13px] font-medium" style={{ color: "var(--moss)" }}>
+            ✓ Profil toko tersimpan!
+          </p>
         )}
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-md bg-black px-6 py-2 text-white disabled:opacity-50"
-        >
-          {saving ? "Menyimpan..." : "Simpan"}
+        <button type="submit" disabled={saving} className="btn btn-primary">
+          {saving ? "Menyimpan..." : "Simpan Profil Toko"}
         </button>
       </form>
     </div>

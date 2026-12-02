@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ProductCard } from "./ProductCard";
 import { ChatStartButton } from "@/components/chat/ChatStartButton";
+import { Store } from "lucide-react";
 
 type StoreProduct = {
   id: string;
@@ -28,10 +29,16 @@ export function StoreSection({
   productId,
 }: StoreSectionProps) {
   return (
-    <div className="mt-12 rounded-lg border p-5">
-      <div className="flex items-center justify-between">
-        <Link href={`/store/${sellerId}`} className="flex items-center gap-3">
-          <div className="h-12 w-12 overflow-hidden rounded-full bg-gray-100">
+    <section
+      className="mt-12 rounded-md border p-5 sm:p-6"
+      style={{ background: "var(--paper)", borderColor: "var(--line)" }}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Link href={`/store/${sellerId}`} className="flex items-center gap-3.5 group">
+          <div
+            className="flex h-13 w-13 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-white"
+            style={{ borderColor: "var(--line)" }}
+          >
             {storeLogo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -40,34 +47,51 @@ export function StoreSection({
                 className="h-full w-full object-cover"
               />
             ) : (
-              <div className="flex h-full items-center justify-center text-lg font-bold text-gray-400">
-                {storeName.charAt(0)}
-              </div>
+              <span className="font-display text-lg font-extrabold" style={{ color: "var(--stamp-blue)" }}>
+                {storeName.charAt(0).toUpperCase()}
+              </span>
             )}
           </div>
           <div>
-            <p className="font-semibold">{storeName}</p>
-            <p className="text-xs text-gray-500">Lihat profil toko</p>
+            <p className="font-mono text-[9.5px] uppercase tracking-[0.14em]" style={{ color: "var(--gray)" }}>
+              Penjual Terdaftar
+            </p>
+            <p className="font-display text-[17px] font-extrabold group-hover:underline">
+              {storeName}
+            </p>
           </div>
         </Link>
 
-        <div className="flex items-center gap-2">
-          <ChatStartButton sellerId={sellerId} productId={productId} className="flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm hover:bg-gray-50" />
+        <div className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+          <ChatStartButton
+            sellerId={sellerId}
+            productId={productId}
+            className="btn btn-outline flex items-center justify-center gap-2 py-2.5 px-3 text-[11.5px] sm:px-4"
+          />
           <Link
             href={`/store/${sellerId}`}
-            className="rounded-md border px-4 py-1.5 text-sm hover:bg-gray-50"
+            className="btn btn-primary flex items-center justify-center gap-2 py-2.5 px-3 text-[11.5px] sm:px-4"
           >
+            <Store className="h-3.5 w-3.5" />
             Kunjungi Toko
           </Link>
         </div>
       </div>
 
       {products.length > 0 && (
-        <div className="mt-5">
-          <p className="mb-3 text-sm font-medium text-gray-600">
-            Produk lain dari toko ini
-          </p>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="mt-6 border-t border-dashed pt-5" style={{ borderColor: "var(--line)" }}>
+          <div className="mb-3.5 flex items-center justify-between">
+            <p
+              className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em]"
+              style={{ color: "var(--gray)" }}
+            >
+              Produk Lain dari Toko Ini
+            </p>
+            <Link href={`/store/${sellerId}`} className="see-all">
+              Lihat Toko →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {products.map((product) => (
               <ProductCard
                 key={product.id}
@@ -80,6 +104,6 @@ export function StoreSection({
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

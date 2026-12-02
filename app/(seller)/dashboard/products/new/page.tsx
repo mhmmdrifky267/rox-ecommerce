@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { UploadButton } from "@/lib/uploadthing";
 
 type Variant = { size: string; color: string; stock: number };
@@ -87,70 +88,67 @@ export default function NewProductPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 sm:py-10">
-      <h1 className="mb-6 text-2xl font-bold">Tambah Produk</h1>
+    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+      <div className="section-title mb-6">
+        <span>Tambah Produk</span>
+        <Link href="/dashboard/products" className="see-all">
+          ← Kembali
+        </Link>
+      </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div>
-          <label className="mb-1 block text-sm font-medium">
-            Nama Produk
-          </label>
+      <form
+        onSubmit={handleSubmit}
+        className="rounded-md border p-5 sm:p-6"
+        style={{ background: "var(--paper)", borderColor: "var(--line)" }}
+      >
+        <div className="field">
+          <label>Nama Produk</label>
           <input
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-md border px-3 py-2"
           />
         </div>
 
-        <div>
-          <label className="mb-1 block text-sm font-medium">
-            Brand <span className="font-normal text-gray-400">(opsional)</span>
-          </label>
+        <div className="field">
+          <label>Brand (opsional)</label>
           <input
             placeholder="mis. Adidas, Vans, buatan sendiri..."
             value={brand}
             onChange={(e) => setBrand(e.target.value)}
-            className="w-full rounded-md border px-3 py-2"
           />
-          <p className="mt-1 text-xs text-gray-400">
+          <p className="text-[11.5px]" style={{ color: "var(--gray)" }}>
             Membantu sistem rekomendasi menampilkan produk serupa ke pembeli.
           </p>
         </div>
 
-        <div>
-          <label className="mb-1 block text-sm font-medium">Deskripsi</label>
+        <div className="field">
+          <label>Deskripsi</label>
           <textarea
             required
             rows={4}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full rounded-md border px-3 py-2"
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium">
-              Harga (Rp)
-            </label>
+        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <div className="field">
+            <label>Harga (Rp)</label>
             <input
               type="number"
               required
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              className="w-full rounded-md border px-3 py-2"
             />
           </div>
 
-          {/* Dropdown kategori — user pilih nama kategori aslinya, bukan ID mentah */}
-          <div>
-            <label className="mb-1 block text-sm font-medium">Kategori</label>
+          <div className="field">
+            <label>Kategori</label>
             <select
               required
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full rounded-md border px-3 py-2"
             >
               <option value="">Pilih kategori</option>
               {categories.map((category) => (
@@ -162,10 +160,14 @@ export default function NewProductPage() {
           </div>
         </div>
 
+        <hr className="divider-dash my-5" />
+
         {/* ---- Diskon (opsional) ---- */}
-        <div>
-          <div className="mb-2 flex items-center justify-between">
-            <label className="text-sm font-medium">Diskon Produk</label>
+        <div className="mb-5">
+          <div className="mb-2.5 flex items-center justify-between">
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em]" style={{ color: "var(--gray)" }}>
+              Diskon Produk
+            </span>
             <button
               type="button"
               onClick={() => setDiscountEnabled((v) => !v)}
@@ -176,16 +178,20 @@ export default function NewProductPage() {
           </div>
 
           {discountEnabled && (
-            <div className="flex items-center gap-3 rounded-md border p-3">
+            <div
+              className="flex flex-wrap items-center gap-3 rounded-sm border bg-white p-3"
+              style={{ borderColor: "var(--line)" }}
+            >
               <input
                 type="number"
                 min={1}
                 max={90}
                 value={discountPercent}
                 onChange={(e) => setDiscountPercent(e.target.value)}
-                className="w-20 rounded-md border px-3 py-2"
+                className="w-20 rounded-[3px] border px-3 py-2 text-sm"
+                style={{ borderColor: "var(--line)" }}
               />
-              <span className="text-sm text-gray-500">
+              <span className="text-sm" style={{ color: "var(--gray)" }}>
                 % potongan — harga jual jadi{" "}
                 <span className="product-price">
                   Rp
@@ -200,11 +206,13 @@ export default function NewProductPage() {
           )}
         </div>
 
+        <hr className="divider-dash my-5" />
+
         {/* ---- Upload gambar ---- */}
-        <div>
-          <label className="mb-1 block text-sm font-medium">
+        <div className="mb-5">
+          <p className="font-mono mb-2 text-[10px] uppercase tracking-[0.08em]" style={{ color: "var(--gray)" }}>
             Gambar Produk ({images.length}/5)
-          </label>
+          </p>
 
           <UploadButton
             endpoint="productImage"
@@ -217,42 +225,49 @@ export default function NewProductPage() {
             }}
           />
 
-          <div className="mt-3 flex gap-2">
+          <div className="mt-3 flex flex-wrap gap-2.5">
             {images.map((url) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={url}
                 src={url}
                 alt="Preview produk"
-                className="h-20 w-20 rounded-md object-cover"
+                className="h-20 w-20 rounded-sm border object-cover"
+                style={{ borderColor: "var(--line)" }}
               />
             ))}
           </div>
         </div>
 
+        <hr className="divider-dash my-5" />
+
         {/* ---- Varian (ukuran/warna/stok) ---- */}
-        <div>
-          <div className="mb-2 flex items-center justify-between">
-            <label className="text-sm font-medium">Varian</label>
+        <div className="mb-5">
+          <div className="mb-2.5 flex items-center justify-between">
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em]" style={{ color: "var(--gray)" }}>
+              Varian Produk
+            </span>
             <button
               type="button"
               onClick={addVariant}
-              className="text-sm text-blue-600"
+              className="tag tag-blue"
+              style={{ paddingLeft: "12px" }}
             >
               + Tambah Varian
             </button>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {variants.map((variant, index) => (
-              <div key={index} className="flex gap-2">
+              <div key={index} className="flex flex-wrap gap-2 sm:flex-nowrap">
                 <input
                   placeholder="Ukuran (mis. M)"
                   value={variant.size}
                   onChange={(e) =>
                     updateVariant(index, "size", e.target.value)
                   }
-                  className="flex-1 rounded-md border px-3 py-2"
+                  className="min-w-0 flex-1 rounded-[3px] border bg-white px-3 py-2 text-sm"
+                  style={{ borderColor: "var(--line)" }}
                 />
                 <input
                   placeholder="Warna (mis. Hitam)"
@@ -260,7 +275,8 @@ export default function NewProductPage() {
                   onChange={(e) =>
                     updateVariant(index, "color", e.target.value)
                   }
-                  className="flex-1 rounded-md border px-3 py-2"
+                  className="min-w-0 flex-1 rounded-[3px] border bg-white px-3 py-2 text-sm"
+                  style={{ borderColor: "var(--line)" }}
                 />
                 <input
                   type="number"
@@ -269,13 +285,15 @@ export default function NewProductPage() {
                   onChange={(e) =>
                     updateVariant(index, "stock", e.target.value)
                   }
-                  className="w-24 rounded-md border px-3 py-2"
+                  className="w-24 rounded-[3px] border bg-white px-3 py-2 text-sm"
+                  style={{ borderColor: "var(--line)" }}
                 />
                 {variants.length > 1 && (
                   <button
                     type="button"
                     onClick={() => removeVariant(index)}
-                    className="px-2 text-red-600"
+                    className="font-mono px-2 text-xs uppercase hover:underline"
+                    style={{ color: "var(--stamp-red)" }}
                   >
                     Hapus
                   </button>
@@ -285,12 +303,16 @@ export default function NewProductPage() {
           </div>
         </div>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && (
+          <p className="mb-4 text-[13px]" style={{ color: "var(--stamp-red)" }}>
+            {error}
+          </p>
+        )}
 
         <button
           type="submit"
           disabled={loading || images.length === 0}
-          className="w-full rounded-md bg-black py-2 text-white disabled:opacity-50"
+          className="btn btn-primary w-full"
         >
           {loading ? "Menyimpan..." : "Simpan Produk"}
         </button>

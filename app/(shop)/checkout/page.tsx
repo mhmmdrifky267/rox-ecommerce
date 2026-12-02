@@ -1,18 +1,12 @@
 // app/(shop)/checkout/page.tsx
-//
-// Alur halaman ini:
-// 1. Muat cart (dikelompokkan per toko) + daftar alamat user
-// 2. User pilih alamat pengiriman
-// 3. Untuk tiap toko, user klik "Cek Ongkir" -> panggil Biteship -> pilih kurir
-// 4. Setelah SEMUA toko sudah pilih kurir, tombol "Bayar" aktif
-// 5. Klik bayar -> buat Order (satu per toko) -> dapat Snap token per Order
-//    -> tampilkan popup pembayaran Midtrans satu per satu
 
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import Script from "next/script";
+import { MapPin, Truck } from "lucide-react";
 
 type CartGroup = {
   sellerId: string;
@@ -64,15 +58,13 @@ export default function CheckoutPage() {
 
   // Nyimpan hasil cek ongkir & kurir yang dipilih, per sellerId
   const [rates, setRates] = useState<Record<string, CourierRate[]>>({});
-  const [checkingRates, setCheckingRates] = useState<string | null>(null); // sellerId yang sedang loading
+  const [checkingRates, setCheckingRates] = useState<string | null>(null);
   const [selectedCourier, setSelectedCourier] = useState<
     Record<string, CourierRate>
   >({});
 
   const [loading, setLoading] = useState(true);
   const [paying, setPaying] = useState(false);
-  // Ref berubah seketika (state tidak), jadi klik ganda cepat tidak bisa
-  // memicu dua checkout sekaligus.
   const payingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -150,9 +142,9 @@ export default function CheckoutPage() {
   const allCourierSelected =
     groups.length > 0 && groups.every((g) => selectedCourier[g.sellerId]);
 
-  const grandTotal =
-    groups.reduce((sum, g) => sum + g.itemsTotal, 0) +
-    Object.values(selectedCourier).reduce((sum, c) => sum + c.price, 0);
+  const itemsSubtotal = groups.reduce((sum, g) => sum + g.itemsTotal, 0);
+  const shippingSubtotal = Object.values(selectedCourier).reduce((sum, c) => sum + c.price, 0);
+  const grandTotal = itemsSubtotal + shippingSubtotal;
 
   async function handlePay() {
     if (payingRef.current) return;
@@ -193,10 +185,6 @@ export default function CheckoutPage() {
 
       const { paymentSessions } = await res.json();
 
-      // Popup Midtrans ditampilkan SATU PER SATU (kalau lebih dari 1 toko).
-      // Midtrans bisa memanggil lebih dari satu callback untuk popup yang sama
-      // (mis. onSuccess lalu onClose) — `handled` memastikan kita lanjut ke
-      // sesi berikutnya SEKALI saja, bukan membuka popup berikutnya dua kali.
       const processNext = (index: number) => {
         if (index >= paymentSessions.length) {
           router.push("/orders");
@@ -225,12 +213,31 @@ export default function CheckoutPage() {
     }
   }
 
-  if (loading) return <div className="py-10 text-center">Memuat checkout...</div>;
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+        <p className="font-mono text-xs uppercase tracking-wider" style={{ color: "var(--gray)" }}>
+          Memuat checkout...
+        </p>
+      </div>
+    );
+  }
 
   if (groups.length === 0) {
     return (
-      <div className="py-16 text-center text-gray-500">
-        Keranjang kamu kosong.
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <div
+          className="flex flex-col items-center gap-3 rounded-sm py-16 text-center"
+          style={{ border: "1px dashed var(--line)", background: "var(--paper)" }}
+        >
+          <span className="stamp">Kosong</span>
+          <p className="text-[13.5px]" style={{ color: "var(--gray)" }}>
+            Keranjang kamu kosong.
+          </p>
+          <Link href="/products" className="btn btn-outline mt-1">
+            Mulai Belanja →
+          </Link>
+        </div>
       </div>
     );
   }
@@ -243,133 +250,284 @@ export default function CheckoutPage() {
         strategy="afterInteractive"
       />
 
-      <div className="mx-auto max-w-3xl px-4 py-10">
-        <h1 className="mb-6 text-2xl font-bold">Checkout</h1>
-
-        {/* ---- Pilih alamat ---- */}
-        <div className="mb-6 rounded-md border p-4">
-          <p className="mb-3 font-medium">Alamat Pengiriman</p>
-          {addresses.length === 0 ? (
-            <p className="text-sm text-gray-500">
-              Kamu belum punya alamat.{" "}
-              <a href="/profile" className="text-blue-600 underline">
-                Tambah alamat dulu
-              </a>
-            </p>
-          ) : (
-            <div className="space-y-2">
-              {addresses.map((address) => (
-                <label
-                  key={address.id}
-                  className="flex items-start gap-2 text-sm"
-                >
-                  <input
-                    type="radio"
-                    checked={selectedAddressId === address.id}
-                    onChange={() => {
-                      setSelectedAddressId(address.id);
-                      setRates({});
-                      setSelectedCourier({});
-                    }}
-                  />
-                  <span>
-                    <strong>{address.label}</strong> — {address.recipient},{" "}
-                    {address.fullAddress}, {address.city} {address.postalCode}
-                  </span>
-                </label>
-              ))}
-            </div>
-          )}
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+        <div className="section-title mb-6">
+          <span>Checkout</span>
+          <Link href="/cart" className="see-all">
+            ← Kembali ke Keranjang
+          </Link>
         </div>
 
-        {/* ---- Per toko: item + ongkir ---- */}
-        {groups.map((group) => (
-          <div key={group.sellerId} className="mb-6 rounded-md border p-4">
-            <p className="mb-3 font-semibold">{group.storeName}</p>
-
-            <div className="space-y-2">
-              {group.items.map((item) => (
-                <div key={item.id} className="flex justify-between text-sm">
-                  <span>
-                    {item.variant.product.name}
-                    {item.variant.size && ` (${item.variant.size})`} x{item.qty}
-                  </span>
-                  <span>
-                    Rp
-                    {(item.variant.product.price * item.qty).toLocaleString("id-ID")}
-                  </span>
+        <div className="lg:grid lg:grid-cols-[1fr_360px] lg:items-start lg:gap-8">
+          <div className="space-y-6">
+            {/* ---- 01 Alamat ---- */}
+            <section
+              className="rounded-md border p-4 sm:p-5"
+              style={{ borderColor: "var(--line)", background: "var(--paper)" }}
+            >
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b pb-3" style={{ borderColor: "var(--line)" }}>
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4" style={{ color: "var(--stamp-red)" }} />
+                  <h2 className="font-display text-[15px] font-extrabold">01. Alamat Pengiriman</h2>
                 </div>
-              ))}
-            </div>
-
-            <div className="mt-2 flex justify-between border-t pt-2 text-sm font-medium">
-              <span>Subtotal</span>
-              <span>Rp{group.itemsTotal.toLocaleString("id-ID")}</span>
-            </div>
-
-            {/* Ongkir */}
-            <div className="mt-4">
-              {!rates[group.sellerId] ? (
-                <button
-                  onClick={() => handleCheckRates(group)}
-                  disabled={checkingRates === group.sellerId}
-                  className="text-sm text-blue-600"
+                <Link
+                  href="/profile"
+                  className="font-mono text-[10.5px] uppercase tracking-wider hover:underline"
+                  style={{ color: "var(--stamp-blue)" }}
                 >
-                  {checkingRates === group.sellerId
-                    ? "Mengecek ongkir..."
-                    : "Cek Ongkir"}
-                </button>
+                  Kelola Alamat →
+                </Link>
+              </div>
+
+              {addresses.length === 0 ? (
+                <p className="text-sm" style={{ color: "var(--gray)" }}>
+                  Kamu belum punya alamat.{" "}
+                  <Link href="/profile" className="font-semibold underline" style={{ color: "var(--stamp-blue)" }}>
+                    Tambah alamat dulu
+                  </Link>
+                </p>
               ) : (
-                <div className="space-y-1">
-                  {rates[group.sellerId].some((r) => r.estimated) && (
-                    <p
-                      className="mb-1 text-[11px]"
-                      style={{ color: "var(--gray)" }}
-                    >
-                      Ongkir berupa estimasi (layanan tarif kurir sedang tidak
-                      tersedia). Biaya final bisa sedikit berbeda.
-                    </p>
-                  )}
-                  {rates[group.sellerId].map((rate, i) => (
-                    <label
-                      key={i}
-                      className="flex items-center justify-between rounded-md border px-3 py-2 text-sm"
-                    >
-                      <span className="flex items-center gap-2">
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  {addresses.map((address) => {
+                    const active = selectedAddressId === address.id;
+                    return (
+                      <label
+                        key={address.id}
+                        className="flex cursor-pointer items-start gap-2.5 rounded-[4px] border p-3 text-sm transition-colors"
+                        style={{
+                          background: "#fff",
+                          borderColor: active ? "var(--ink)" : "var(--line)",
+                          boxShadow: active ? "0 0 0 1px var(--ink)" : "none",
+                        }}
+                      >
                         <input
                           type="radio"
-                          name={`courier-${group.sellerId}`}
-                          checked={
-                            selectedCourier[group.sellerId]?.courier_service_name ===
-                            rate.courier_service_name
-                          }
-                          onChange={() => handleSelectCourier(group.sellerId, rate)}
+                          checked={active}
+                          onChange={() => {
+                            setSelectedAddressId(address.id);
+                            setRates({});
+                            setSelectedCourier({});
+                          }}
+                          className="mt-1"
                         />
-                        {rate.courier_name.toUpperCase()} - {rate.courier_service_name}{" "}
-                        <span className="text-gray-400">({rate.duration})</span>
-                      </span>
-                      <span>Rp{rate.price.toLocaleString("id-ID")}</span>
-                    </label>
-                  ))}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <strong className="text-[13px]">{address.label}</strong>
+                            {address.isDefault && (
+                              <span
+                                className="font-mono rounded-[2px] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white"
+                                style={{ background: "var(--ink)" }}
+                              >
+                                Utama
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 text-[12.5px] font-medium">
+                            {address.recipient} · {address.phone}
+                          </p>
+                          <p className="mt-0.5 text-[12px] leading-snug" style={{ color: "var(--gray)" }}>
+                            {address.fullAddress}, {address.city} {address.postalCode}
+                          </p>
+                        </div>
+                      </label>
+                    );
+                  })}
                 </div>
               )}
+            </section>
+
+            {/* ---- 02 Per toko: item + ongkir ---- */}
+            <div className="space-y-4">
+              {groups.map((group, idx) => (
+                <section
+                  key={group.sellerId}
+                  className="rounded-md border p-4 sm:p-5"
+                  style={{ borderColor: "var(--line)", background: "#fff" }}
+                >
+                  <div
+                    className="mb-3.5 flex items-center justify-between border-b pb-3"
+                    style={{ borderColor: "var(--line)" }}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[11px] font-bold" style={{ color: "var(--stamp-blue)" }}>
+                        02.{idx + 1}
+                      </span>
+                      <h3 className="font-display text-[15px] font-extrabold">{group.storeName}</h3>
+                    </div>
+                    <span className="font-mono text-[10.5px]" style={{ color: "var(--gray)" }}>
+                      Berat: {group.totalWeight}g
+                    </span>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {group.items.map((item) => (
+                      <div key={item.id} className="flex items-center justify-between gap-3 text-[13px]">
+                        <span className="min-w-0 truncate">
+                          {item.variant.product.name}
+                          {item.variant.size && ` (${item.variant.size})`}
+                          <span className="font-mono ml-1.5 text-[11px]" style={{ color: "var(--gray)" }}>
+                            ×{item.qty}
+                          </span>
+                        </span>
+                        <span className="font-mono shrink-0 font-semibold">
+                          Rp{(item.variant.product.price * item.qty).toLocaleString("id-ID")}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div
+                    className="mt-3 flex justify-between border-t border-dashed pt-3 text-[13px] font-semibold"
+                    style={{ borderColor: "var(--line)" }}
+                  >
+                    <span>Subtotal Toko</span>
+                    <span className="font-mono">Rp{group.itemsTotal.toLocaleString("id-ID")}</span>
+                  </div>
+
+                  {/* Ongkir */}
+                  <div className="mt-4">
+                    {!rates[group.sellerId] ? (
+                      <button
+                        type="button"
+                        onClick={() => handleCheckRates(group)}
+                        disabled={checkingRates === group.sellerId}
+                        className="btn btn-outline flex items-center gap-2 py-2.5 px-4 text-[11.5px]"
+                      >
+                        <Truck className="h-3.5 w-3.5" />
+                        {checkingRates === group.sellerId
+                          ? "Mengecek ongkir..."
+                          : "Cek Ongkir Kurir"}
+                      </button>
+                    ) : (
+                      <div className="space-y-2">
+                        <p className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--gray)" }}>
+                          Pilih Layanan Pengiriman
+                        </p>
+                        {rates[group.sellerId].some((r) => r.estimated) && (
+                          <p
+                            className="mb-1 text-[11.5px]"
+                            style={{ color: "var(--gray)" }}
+                          >
+                            Ongkir berupa estimasi (layanan tarif kurir sedang tidak
+                            tersedia). Biaya final bisa sedikit berbeda.
+                          </p>
+                        )}
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          {rates[group.sellerId].map((rate, i) => {
+                            const active =
+                              selectedCourier[group.sellerId]?.courier_service_name ===
+                              rate.courier_service_name;
+                            return (
+                              <label
+                                key={i}
+                                className="flex cursor-pointer items-center justify-between gap-2 rounded-[4px] border px-3 py-2.5 text-[13px] transition-colors"
+                                style={{
+                                  background: active ? "var(--paper)" : "#fff",
+                                  borderColor: active ? "var(--ink)" : "var(--line)",
+                                }}
+                              >
+                                <span className="flex min-w-0 items-center gap-2">
+                                  <input
+                                    type="radio"
+                                    name={`courier-${group.sellerId}`}
+                                    checked={active}
+                                    onChange={() => handleSelectCourier(group.sellerId, rate)}
+                                  />
+                                  <span className="truncate">
+                                    <strong>{rate.courier_name.toUpperCase()}</strong>{" "}
+                                    {rate.courier_service_name}{" "}
+                                    <span className="font-mono text-[11px]" style={{ color: "var(--gray)" }}>
+                                      ({rate.duration})
+                                    </span>
+                                  </span>
+                                </span>
+                                <span className="font-mono shrink-0 font-semibold">
+                                  Rp{rate.price.toLocaleString("id-ID")}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </section>
+              ))}
             </div>
           </div>
-        ))}
 
-        {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
-
-        <div className="flex items-center justify-between border-t pt-4">
-          <p className="text-lg font-semibold">
-            Total: Rp{grandTotal.toLocaleString("id-ID")}
-          </p>
-          <button
-            onClick={handlePay}
-            disabled={!allCourierSelected || paying}
-            className="rounded-md bg-black px-6 py-2 text-white disabled:opacity-40"
+          {/* Ringkasan Pembayaran Manifest (sticky di desktop, card di bawah pada mobile/tablet) */}
+          <aside
+            className="mt-6 rounded-md border p-5 lg:sticky lg:top-24 lg:mt-0"
+            style={{ background: "var(--paper)", borderColor: "var(--line)" }}
           >
-            {paying ? "Memproses..." : "Bayar Sekarang"}
-          </button>
+            <p
+              className="font-mono border-b pb-3 text-[10.5px] font-semibold uppercase tracking-[0.16em]"
+              style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+            >
+              Ringkasan Pembayaran
+            </p>
+
+            <div className="mt-4 space-y-2.5 text-[13px]">
+              <div className="flex justify-between">
+                <span style={{ color: "var(--gray)" }}>Subtotal Produk ({groups.length} toko)</span>
+                <span className="font-mono font-semibold">Rp{itemsSubtotal.toLocaleString("id-ID")}</span>
+              </div>
+              <div className="flex justify-between">
+                <span style={{ color: "var(--gray)" }}>Total Ongkos Kirim</span>
+                <span className="font-mono font-semibold">Rp{shippingSubtotal.toLocaleString("id-ID")}</span>
+              </div>
+            </div>
+
+            <div className="mt-4 space-y-1.5 rounded-sm border border-dashed p-3 text-[11.5px]" style={{ borderColor: "var(--line)" }}>
+              {groups.map((g) => {
+                const courier = selectedCourier[g.sellerId];
+                return (
+                  <div key={g.sellerId} className="flex items-center justify-between gap-2">
+                    <span className="truncate" style={{ color: "var(--gray)" }}>{g.storeName}</span>
+                    <span
+                      className="font-mono shrink-0 text-[10.5px]"
+                      style={{ color: courier ? "var(--moss)" : "var(--stamp-red)" }}
+                    >
+                      {courier
+                        ? `${courier.courier_name.toUpperCase()} · Rp${courier.price.toLocaleString("id-ID")}`
+                        : "Belum pilih kurir"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <hr className="divider-dash my-4" />
+
+            <div className="flex items-baseline justify-between">
+              <span className="font-mono text-[10.5px] uppercase tracking-wider" style={{ color: "var(--gray)" }}>
+                Total Bayar
+              </span>
+              <strong className="font-mono text-xl font-bold">
+                Rp{grandTotal.toLocaleString("id-ID")}
+              </strong>
+            </div>
+
+            {error && (
+              <p className="mt-3 text-[12.5px]" style={{ color: "var(--stamp-red)" }}>
+                {error}
+              </p>
+            )}
+
+            <button
+              onClick={handlePay}
+              disabled={!allCourierSelected || paying}
+              className="btn btn-primary mt-5 w-full"
+            >
+              {paying ? "Memproses..." : "Bayar Sekarang →"}
+            </button>
+            {!allCourierSelected && (
+              <p className="font-mono mt-2 text-center text-[10px]" style={{ color: "var(--gray)" }}>
+                Pilih kurir untuk semua toko terlebih dahulu
+              </p>
+            )}
+          </aside>
         </div>
       </div>
     </>

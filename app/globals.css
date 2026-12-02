@@ -181,6 +181,7 @@
    gampang dibandingkan langsung.
    ============================================================ */
 
+@layer components {
 .font-display {
   font-family: var(--font-archivo), sans-serif;
 }
@@ -581,4 +582,5 @@
     opacity: 1;
     transform: none;
   }
+}
 }

@@ -1,7 +1,4 @@
 // components/account/AccountNav.tsx
-//
-// Navigasi antar "section" area akun (gaya Shopee): Profil, Pesanan, Notifikasi.
-// Dipasang di bagian atas halaman /profile, /orders, dan /notifications.
 "use client";
 
 import Link from "next/link";
@@ -18,14 +15,14 @@ export function AccountNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="mb-6 flex gap-2 overflow-x-auto" aria-label="Menu akun">
+    <nav className="scroll-rail mb-6 flex gap-2 overflow-x-auto pb-1" aria-label="Menu akun">
       {ITEMS.map((item) => {
         const active = pathname === item.href || pathname.startsWith(item.href + "/");
         return (
           <Link
             key={item.href}
             href={item.href}
-            className={active ? "tag" : "tag tag-ghost"}
+            className={`whitespace-nowrap ${active ? "tag" : "tag tag-ghost"}`}
             style={{ background: active ? "var(--ink)" : undefined }}
           >
             {item.label}

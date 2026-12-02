@@ -249,6 +249,7 @@ export async function getPublicProducts(filters: CatalogFilters) {
 
   return {
     products,
+    total,
     totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
     currentPage: page,
   };

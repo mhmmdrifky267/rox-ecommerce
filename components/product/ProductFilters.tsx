@@ -1,10 +1,7 @@
 // components/product/ProductFilters.tsx
 //
-// Menggantikan form filter lama (search+kategori+sort+tombol sejajar, yang
-// terasa berantakan di mobile). Sekarang: search bar + SATU tombol "Filter"
-// yang membuka panel — di mobile jadi bottom-sheet (nempel di bawah layar,
-// pola yang sudah familiar buat user dari app e-commerce), di desktop jadi
-// dropdown kecil di bawah tombolnya.
+// Search bar + tombol "Filter" (mobile bottom-sheet, tablet dropdown).
+// Di desktop (lg+), sidebar filter tampil langsung di sisi kiri katalog.
 
 "use client";
 
@@ -27,9 +24,8 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
   const searchParams = useSearchParams();
 
   const [open, setOpen] = useState(false);
-  // Inisialisasi SEKALI dari URL saat mount — tidak perlu useEffect untuk
-  // "menyinkronkan ulang" tiap URL berubah, karena parent (page-products.tsx)
-  // yang me-remount komponen ini via prop `key` setiap URL berubah dari luar.
+  // Inisialisasi SEKALI dari URL saat mount — parent me-remount via prop `key`
+  // setiap URL berubah dari luar.
   const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
   const [category, setCategory] = useState(() => searchParams.get("category") ?? "");
   const [sort, setSort] = useState(() => searchParams.get("sort") ?? "newest");
@@ -45,12 +41,18 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
     params.delete("promo"); // filter manual keluar dari mode "promo" khusus
     params.delete("page"); // reset ke halaman 1 tiap filter berubah
 
-    return `${pathname}?${params.toString()}`;
+    const qs = params.toString();
+    return qs ? `${pathname}?${qs}` : pathname;
   }
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
     router.push(buildUrl({}));
+  }
+
+  function handleClearSearch() {
+    setSearch("");
+    router.push(buildUrl({ search: "" }));
   }
 
   function handleApplyFilters() {
@@ -68,9 +70,9 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
   const activeCount = (category ? 1 : 0) + (sort !== "newest" ? 1 : 0);
 
   return (
-    <div className="relative mb-6">
+    <div className="relative mb-5">
       <div className="flex gap-2">
-        <form onSubmit={handleSearchSubmit} className="relative flex-1">
+        <form onSubmit={handleSearchSubmit} className="relative flex flex-1 items-center">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
             style={{ color: "var(--gray)" }}
@@ -79,14 +81,36 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari produk..."
-            className="w-full py-2.5 pl-9 pr-3 text-sm"
-            style={{ border: "1px solid var(--line)", borderRadius: "3px" }}
+            className="w-full py-2.5 pl-9 pr-8 text-sm sm:pr-20"
+            style={{
+              border: "1px solid var(--line)",
+              borderRadius: "3px",
+              background: "#fff",
+            }}
           />
+          {search && (
+            <button
+              type="button"
+              onClick={handleClearSearch}
+              aria-label="Hapus pencarian"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:opacity-70 sm:right-14"
+              style={{ color: "var(--gray)" }}
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+          <button
+            type="submit"
+            className="font-mono absolute right-1.5 top-1/2 hidden -translate-y-1/2 rounded-[2px] px-2.5 py-1 text-[10.5px] font-semibold uppercase sm:inline-flex"
+            style={{ background: "var(--ink)", color: "var(--paper)" }}
+          >
+            Cari
+          </button>
         </form>
 
         <button
           onClick={() => setOpen(true)}
-          className="tag tag-ghost whitespace-nowrap"
+          className="tag tag-ghost whitespace-nowrap lg:hidden"
           style={{ paddingLeft: "12px" }}
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -104,17 +128,13 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
 
       {open && (
         <>
-          {/* Overlay klik-di-luar-untuk-tutup — SELALU aktif (desktop & mobile),
-              tapi cuma keliatan gelap di mobile (bottom sheet butuh backdrop jelas).
-              Di desktop tetap transparan, cukup buat "menangkap klik" di luar
-              panel supaya dropdown bisa ditutup tanpa harus pencet tombol X. */}
           <div
-            className="fixed inset-0 z-60 bg-black/40 sm:bg-transparent"
+            className="fixed inset-0 z-60 bg-black/40 sm:bg-transparent lg:hidden"
             onClick={() => setOpen(false)}
           />
 
           <div
-            className="fixed inset-x-0 bottom-0 z-61 max-h-[75vh] overflow-y-auto rounded-t-lg p-5 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-none sm:w-80 sm:rounded-md sm:p-4"
+            className="fixed inset-x-0 bottom-0 z-61 max-h-[75vh] overflow-y-auto rounded-t-lg p-5 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-none sm:w-80 sm:rounded-md sm:p-4 lg:hidden"
             style={{
               background: "var(--paper)",
               border: "1px solid var(--line)",
@@ -122,7 +142,7 @@ export function ProductFilters({ categories }: { categories: Category[] }) {
             }}
           >
             <div className="mb-4 flex items-center justify-between">
-              <span className="font-display text-[15px] font-bold">Filter & Urutkan</span>
+              <span className="font-display text-[15px] font-bold">Filter &amp; Urutkan</span>
               <button onClick={() => setOpen(false)} aria-label="Tutup">
                 <X className="h-4 w-4" />
               </button>

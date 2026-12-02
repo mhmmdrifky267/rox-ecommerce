@@ -1,7 +1,4 @@
 // app/(seller)/dashboard/products/page.tsx
-//
-// Ini Server Component (tidak ada "use client"), jadi bisa langsung
-// query Prisma di sini tanpa perlu fetch ke API sendiri.
 
 import Link from "next/link";
 import { auth } from "@/auth";
@@ -18,8 +15,6 @@ export default async function SellerProductsPage() {
 
   const products = await getSellerProducts(session.user.sellerId);
 
-  // Ringkasan cepat, dipakai untuk "pemanis" tag di atas daftar produk —
-  // datanya asli dihitung dari produk yang ada, bukan dummy.
   const totalProducts = products.length;
   const onSaleCount = products.filter((p) => p.discountPercent > 0).length;
   const lowStockCount = products.filter(
@@ -27,17 +22,15 @@ export default async function SellerProductsPage() {
   ).length;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <div className="mb-4 flex items-center justify-between">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b pb-4" style={{ borderColor: "var(--line)" }}>
         <div>
-          <div className="section-title">
-            <span>Produk Saya</span>
-          </div>
-          <p className="mt-1 text-[12.5px]" style={{ color: "var(--gray)" }}>
-            Kelola katalog toko kamu.
+          <h1 className="font-display text-2xl font-extrabold tracking-tight">Produk Saya</h1>
+          <p className="mt-1 text-[13px]" style={{ color: "var(--gray)" }}>
+            Kelola katalog dan stok produk toko kamu.
           </p>
         </div>
-        <Link href="/dashboard/products/new" className="btn btn-primary">
+        <Link href="/dashboard/products/new" className="btn btn-primary py-2.5 px-4 text-[12px]">
           + Tambah Produk
         </Link>
       </div>
@@ -59,8 +52,8 @@ export default async function SellerProductsPage() {
 
       {products.length === 0 ? (
         <div
-          className="flex flex-col items-center gap-3 py-16 text-center"
-          style={{ border: "1px dashed var(--line)", borderRadius: "4px" }}
+          className="flex flex-col items-center gap-3 rounded-sm py-16 text-center"
+          style={{ border: "1px dashed var(--line)", background: "var(--paper)" }}
         >
           <span className="stamp">Kosong</span>
           <p className="text-[13px]" style={{ color: "var(--gray)" }}>
@@ -71,7 +64,7 @@ export default async function SellerProductsPage() {
           </Link>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="grid gap-3 lg:grid-cols-2">
           {products.map((product) => (
             <SellerProductRow
               key={product.id}

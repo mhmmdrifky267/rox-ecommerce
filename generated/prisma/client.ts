@@ -131,3 +131,13 @@ export type ChatConversation = Prisma.ChatConversationModel
  * 
  */
 export type ChatMessage = Prisma.ChatMessageModel
+/**
+ * Model PasswordResetToken
+ * 
+ */
+export type PasswordResetToken = Prisma.PasswordResetTokenModel
+/**
+ * Model PasswordResetRateLimit
+ * 
+ */
+export type PasswordResetRateLimit = Prisma.PasswordResetRateLimitModel

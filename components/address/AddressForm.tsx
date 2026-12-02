@@ -15,7 +15,7 @@ type Address = {
 };
 
 type AddressFormProps = {
-  initialData?: Address; // kalau ada = mode edit, kalau tidak = mode tambah
+  initialData?: Address;
   onSuccess: () => void;
   onCancel: () => void;
 };
@@ -69,76 +69,66 @@ export function AddressForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="mb-1 block text-xs font-medium">Label</label>
+    <form onSubmit={handleSubmit}>
+      <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+        <div className="field">
+          <label>Label</label>
           <input
             required
             placeholder="Rumah / Kantor"
             value={form.label}
             onChange={(e) => setForm({ ...form, label: e.target.value })}
-            className="w-full rounded-md border px-3 py-2 text-sm"
           />
         </div>
-        <div>
-          <label className="mb-1 block text-xs font-medium">
-            Nama Penerima
-          </label>
+        <div className="field">
+          <label>Nama Penerima</label>
           <input
             required
             value={form.recipient}
             onChange={(e) => setForm({ ...form, recipient: e.target.value })}
-            className="w-full rounded-md border px-3 py-2 text-sm"
           />
         </div>
       </div>
 
-      <div>
-        <label className="mb-1 block text-xs font-medium">No. Telepon</label>
+      <div className="field">
+        <label>No. Telepon</label>
         <input
           required
           value={form.phone}
           onChange={(e) => setForm({ ...form, phone: e.target.value })}
-          className="w-full rounded-md border px-3 py-2 text-sm"
         />
       </div>
 
-      <div>
-        <label className="mb-1 block text-xs font-medium">
-          Alamat Lengkap
-        </label>
+      <div className="field">
+        <label>Alamat Lengkap</label>
         <textarea
           required
           rows={3}
           value={form.fullAddress}
           onChange={(e) => setForm({ ...form, fullAddress: e.target.value })}
-          className="w-full rounded-md border px-3 py-2 text-sm"
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="mb-1 block text-xs font-medium">Kota</label>
+      <div className="grid grid-cols-2 gap-x-3">
+        <div className="field">
+          <label>Kota</label>
           <input
             required
             value={form.city}
             onChange={(e) => setForm({ ...form, city: e.target.value })}
-            className="w-full rounded-md border px-3 py-2 text-sm"
           />
         </div>
-        <div>
-          <label className="mb-1 block text-xs font-medium">Kode Pos</label>
+        <div className="field">
+          <label>Kode Pos</label>
           <input
             required
             value={form.postalCode}
             onChange={(e) => setForm({ ...form, postalCode: e.target.value })}
-            className="w-full rounded-md border px-3 py-2 text-sm"
           />
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-sm">
+      <label className="mb-3 flex items-center gap-2 text-[13px]">
         <input
           type="checkbox"
           checked={form.isDefault}
@@ -147,21 +137,17 @@ export function AddressForm({
         Jadikan alamat utama
       </label>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && (
+        <p className="mb-3 text-[12.5px]" style={{ color: "var(--stamp-red)" }}>
+          {error}
+        </p>
+      )}
 
-      <div className="flex gap-2 pt-2">
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded-md bg-black px-4 py-2 text-sm text-white disabled:opacity-50"
-        >
+      <div className="flex gap-2 pt-1">
+        <button type="submit" disabled={loading} className="btn btn-primary py-2.5 px-4 text-[12px]">
           {loading ? "Menyimpan..." : "Simpan"}
         </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-md border px-4 py-2 text-sm"
-        >
+        <button type="button" onClick={onCancel} className="btn btn-outline py-2.5 px-4 text-[12px]">
           Batal
         </button>
       </div>

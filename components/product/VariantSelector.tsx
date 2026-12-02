@@ -73,25 +73,44 @@ export function VariantSelector({
 
   return (
     <div>
-      <p className="mb-2 text-sm font-medium">Pilih Varian</p>
+      <div className="mb-2.5 flex items-center justify-between">
+        <p
+          className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em]"
+          style={{ color: "var(--gray)" }}
+        >
+          Pilih Varian
+        </p>
+        {selected && (
+          <p
+            className="font-mono text-[11px]"
+            style={{ color: selected.stock > 0 ? "var(--moss)" : "var(--stamp-red)" }}
+          >
+            {selected.stock > 0 ? `Stok: ${selected.stock}` : "Stok habis"}
+          </p>
+        )}
+      </div>
+
       <div className="flex flex-wrap gap-2">
         {variants.map((variant) => {
           const label = [variant.size, variant.color].filter(Boolean).join(" / ");
           const isOutOfStock = variant.stock === 0;
+          const active = selectedId === variant.id;
 
           return (
             <button
               key={variant.id}
+              type="button"
               disabled={isOutOfStock}
               onClick={() => {
                 setSelectedId(variant.id);
                 setQty(1);
               }}
-              className={`rounded-md border px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40 ${
-                selectedId === variant.id
-                  ? "border-black bg-black text-white"
-                  : "border-gray-300"
-              }`}
+              className={`rounded-[3px] border px-3.5 py-2 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:line-through disabled:opacity-40`}
+              style={{
+                background: active ? "var(--ink)" : "#fff",
+                color: active ? "var(--paper)" : "var(--ink)",
+                borderColor: active ? "var(--ink)" : "var(--line)",
+              }}
             >
               {label || "Default"}
             </button>
@@ -100,51 +119,63 @@ export function VariantSelector({
       </div>
 
       {selected && (
-        <>
-          <p className="mt-2 text-xs text-gray-500">
-            {selected.stock > 0
-              ? `Stok tersedia: ${selected.stock}`
-              : "Stok habis"}
-          </p>
-
-          {/* Pengatur jumlah */}
-          <div className="mt-3 flex items-center gap-3">
+        <div className="mt-4 flex items-center gap-3">
+          <span
+            className="font-mono text-[10px] uppercase tracking-[0.14em]"
+            style={{ color: "var(--gray)" }}
+          >
+            Jumlah
+          </span>
+          <div
+            className="inline-flex items-center rounded-[3px] border bg-white"
+            style={{ borderColor: "var(--line)" }}
+          >
             <button
+              type="button"
               onClick={() => setQty((q) => Math.max(1, q - 1))}
-              className="h-8 w-8 rounded-md border"
+              className="flex h-8 w-8 items-center justify-center text-sm hover:bg-black/5"
+              aria-label="Kurangi jumlah"
             >
               −
             </button>
-            <span className="w-6 text-center">{qty}</span>
+            <span className="font-mono w-9 text-center text-[13px] font-semibold">{qty}</span>
             <button
+              type="button"
               onClick={() => setQty((q) => Math.min(selected.stock, q + 1))}
-              className="h-8 w-8 rounded-md border"
+              className="flex h-8 w-8 items-center justify-center text-sm hover:bg-black/5"
+              aria-label="Tambah jumlah"
             >
               +
             </button>
           </div>
-        </>
+        </div>
       )}
 
-      {errorMsg && <p className="mt-2 text-sm text-red-600">{errorMsg}</p>}
+      {errorMsg && (
+        <p className="mt-3 text-[13px]" style={{ color: "var(--stamp-red)" }}>
+          {errorMsg}
+        </p>
+      )}
       {status === "success" && (
-        <p className="mt-2 text-sm text-green-600" role="status" aria-live="polite">
-          Berhasil ditambahkan ke keranjang!
+        <p className="mt-3 text-[13px] font-medium" style={{ color: "var(--moss)" }} role="status" aria-live="polite">
+          ✓ Berhasil ditambahkan ke keranjang!
         </p>
       )}
 
-      <div className="mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] gap-2">
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] gap-2.5">
         <button
+          type="button"
           onClick={() => handleAddToCart()}
           disabled={!selected || selected.stock === 0 || status === "loading"}
-          className="min-w-0 rounded-md border border-black px-2 py-2 text-xs font-medium disabled:opacity-40 sm:text-sm"
+          className="btn btn-outline h-11 min-w-0 px-3 text-[11.5px] sm:text-[12px]"
         >
-          {status === "loading" ? "Menambahkan..." : "Tambah ke Keranjang"}
+          {status === "loading" ? "Proses..." : "+ Keranjang"}
         </button>
         <button
+          type="button"
           onClick={() => handleAddToCart(true)}
           disabled={!selected || selected.stock === 0 || status === "loading"}
-          className="min-w-0 rounded-md bg-black px-2 py-2 text-xs font-medium text-white disabled:opacity-40 sm:text-sm"
+          className="btn btn-primary h-11 min-w-0 px-3 text-[11.5px] sm:text-[12px]"
         >
           Checkout
         </button>

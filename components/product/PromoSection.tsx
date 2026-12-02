@@ -24,9 +24,15 @@ export function PromoSection({ products }: { products: PromoProduct[] }) {
 
   return (
     <section
-      className="relative mb-12 overflow-hidden rounded-md px-4 py-6 sm:px-6 sm:py-8"
+      className="relative mb-10 overflow-hidden rounded-md px-4 py-6 sm:mb-12 sm:px-6 sm:py-8 lg:px-8"
       style={{ background: "var(--ink)" }}
     >
+      {/* corner registration marks */}
+      <span className="pointer-events-none absolute left-3 top-3 hidden h-3.5 w-3.5 border-l border-t border-white/20 sm:block" />
+      <span className="pointer-events-none absolute right-3 top-3 hidden h-3.5 w-3.5 border-r border-t border-white/20 sm:block" />
+      <span className="pointer-events-none absolute bottom-3 left-3 hidden h-3.5 w-3.5 border-b border-l border-white/20 sm:block" />
+      <span className="pointer-events-none absolute bottom-3 right-3 hidden h-3.5 w-3.5 border-b border-r border-white/20 sm:block" />
+
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.05]"
         style={{
@@ -35,17 +41,22 @@ export function PromoSection({ products }: { products: PromoProduct[] }) {
           backgroundSize: "24px 24px",
         }}
       />
-      <div className="relative mb-5 flex items-center justify-between border-b border-white/10 pb-3">
-        <div className="flex items-center gap-2">
+      <div className="relative mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+        <div className="flex items-center gap-3">
           <span
             className="stamp"
             style={{ color: "#fff", borderColor: "#fff", background: "transparent" }}
           >
             Promo
           </span>
-          <span className="font-display text-[16px] font-extrabold tracking-tight text-white">
-            Lagi Diskon
-          </span>
+          <div>
+            <span className="font-display text-[17px] font-extrabold tracking-tight text-white sm:text-[19px]">
+              Lagi Diskon
+            </span>
+            <p className="font-mono hidden text-[10px] uppercase tracking-[0.14em] text-white/50 sm:block">
+              Potongan harga terbaik · {products.length} item pilihan
+            </p>
+          </div>
         </div>
         <Link
           href="/products?promo=1"
@@ -57,8 +68,8 @@ export function PromoSection({ products }: { products: PromoProduct[] }) {
       </div>
 
       {/* Scroll horizontal di mobile (lebih hemat tempat vertikal & terasa
-          seperti carousel promo di app e-commerce), grid biasa di desktop */}
-      <div className="scroll-rail relative -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5">
+          seperti carousel promo di app e-commerce), grid adaptif di tablet & desktop */}
+      <div className="scroll-rail relative -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 md:grid-cols-3 lg:grid-cols-5">
         {products.map((product) => (
           <div key={product.id} className="w-[42%] shrink-0 sm:w-auto">
             <ProductCard

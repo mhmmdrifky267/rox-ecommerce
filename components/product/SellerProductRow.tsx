@@ -61,10 +61,10 @@ export function SellerProductRow({
         <div className="h-16 w-16" style={{ background: "var(--muted)", borderRadius: "3px" }} />
       )}
 
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-center gap-2">
-          <p className="text-[13.5px] font-semibold">{name}</p>
-          {discountPercent > 0 && <span className="tag tag-moss">-{discountPercent}%</span>}
+          <p className="truncate text-[13.5px] font-semibold">{name}</p>
+          {discountPercent > 0 && <span className="tag tag-moss shrink-0">-{discountPercent}%</span>}
         </div>
         <p className="font-mono text-[11px]" style={{ color: "var(--gray)" }}>
           {categoryName} · Rp{price.toLocaleString("id-ID")}

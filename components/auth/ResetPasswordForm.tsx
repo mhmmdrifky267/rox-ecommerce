@@ -56,84 +56,92 @@ export default function ResetPasswordForm({
 
   return (
     <div
-      className="mx-auto flex min-h-[calc(100vh-64px)] max-w-sm flex-col justify-center px-6 py-10"
+      className="flex min-h-screen flex-col items-center justify-center px-4 py-10 sm:px-6"
       style={{ background: "var(--canvas)" }}
     >
-      <Link href="/" className="wordmark mb-8">
-        R.O.X.
-        <small>MARKETPLACE FASHION</small>
-      </Link>
-
-      <p className="font-display mb-1 text-[22px] font-extrabold">Buat sandi baru</p>
-      <p className="mb-6 text-[12.5px]" style={{ color: "var(--gray)" }}>
-        Gunakan sandi minimal 8 karakter.
-      </p>
-
-      {!enabled ? (
-        <p role="status" className="text-[12.5px]" style={{ color: "var(--gray)" }}>
-          Fitur lupa sandi masih dalam tahap pengembangan dan belum dapat digunakan.
-        </p>
-      ) : !token ? (
-        <p role="alert" className="text-[12.5px]" style={{ color: "var(--stamp-red)" }}>
-          Tautan reset tidak valid atau sudah kedaluwarsa. Minta tautan baru.
-        </p>
-      ) : (
-        <form onSubmit={handleSubmit}>
-          <div className="field">
-            <label htmlFor="password">Sandi baru</label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={8}
-              maxLength={72}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="confirmPassword">Ulangi sandi baru</label>
-            <input
-              id="confirmPassword"
-              name="confirmPassword"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={8}
-              maxLength={72}
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-            />
-          </div>
-
-          {message && (
-            <p role="status" className="mb-4 text-[12.5px]" style={{ color: "var(--stamp-blue)" }}>
-              {message}{" "}
-              <Link href="/login" className="font-bold underline">
-                Masuk
-              </Link>
-            </p>
-          )}
-          {error && (
-            <p role="alert" className="mb-4 text-[12.5px]" style={{ color: "var(--stamp-red)" }}>
-              {error}
-            </p>
-          )}
-
-          <button type="submit" disabled={loading || !!message} className="btn btn-primary w-full">
-            {loading ? "Menyimpan..." : "Simpan sandi baru"}
-          </button>
-        </form>
-      )}
-
-      <p className="mt-5 text-center text-[12.5px]" style={{ color: "var(--gray)" }}>
-        <Link href="/login" className="font-bold" style={{ color: "var(--ink)" }}>
-          Kembali ke halaman masuk
+      <div
+        className="w-full max-w-md rounded-md px-2 py-6 sm:border sm:bg-[var(--paper)] sm:px-8 sm:py-9 sm:shadow-[var(--shadow-md)]"
+        style={{ borderColor: "var(--line)" }}
+      >
+        <Link href="/" className="wordmark mb-7">
+          <span className="mark" aria-hidden="true">R</span>
+          <span>
+            R.O.X.
+            <small>MARKETPLACE FASHION</small>
+          </span>
         </Link>
-      </p>
+
+        <h1 className="font-display mb-1 text-[24px] font-extrabold">Buat sandi baru</h1>
+        <p className="mb-6 text-[13px]" style={{ color: "var(--gray)" }}>
+          Gunakan sandi minimal 8 karakter.
+        </p>
+
+        {!enabled ? (
+          <p role="status" className="text-[13px]" style={{ color: "var(--gray)" }}>
+            Fitur lupa sandi masih dalam tahap pengembangan dan belum dapat digunakan.
+          </p>
+        ) : !token ? (
+          <p role="alert" className="text-[13px]" style={{ color: "var(--stamp-red)" }}>
+            Tautan reset tidak valid atau sudah kedaluwarsa. Minta tautan baru.
+          </p>
+        ) : (
+          <form onSubmit={handleSubmit}>
+            <div className="field">
+              <label htmlFor="password">Sandi baru</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                maxLength={72}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="confirmPassword">Ulangi sandi baru</label>
+              <input
+                id="confirmPassword"
+                name="confirmPassword"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                maxLength={72}
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+              />
+            </div>
+
+            {message && (
+              <p role="status" className="mb-4 text-[12.5px]" style={{ color: "var(--stamp-blue)" }}>
+                {message}{" "}
+                <Link href="/login" className="font-bold underline">
+                  Masuk
+                </Link>
+              </p>
+            )}
+            {error && (
+              <p role="alert" className="mb-4 text-[12.5px]" style={{ color: "var(--stamp-red)" }}>
+                {error}
+              </p>
+            )}
+
+            <button type="submit" disabled={loading || !!message} className="btn btn-primary w-full">
+              {loading ? "Menyimpan..." : "Simpan sandi baru"}
+            </button>
+          </form>
+        )}
+
+        <p className="mt-6 text-center text-[12.5px]" style={{ color: "var(--gray)" }}>
+          <Link href="/login" className="font-bold hover:underline" style={{ color: "var(--ink)" }}>
+            Kembali ke halaman masuk
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }
