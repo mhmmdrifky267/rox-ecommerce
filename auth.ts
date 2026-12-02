@@ -49,6 +49,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           image: user.avatar,
           role: user.role,
           sellerId: user.seller?.id ?? null,
+          authVersion: user.authVersion,
         };
       },
     }),
@@ -60,6 +61,20 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (user) {
         token.role = user.role;
         token.sellerId = user.sellerId;
+        token.authVersion = user.authVersion;
+      } else if (token.sub) {
+        const currentUser = await prisma.user.findUnique({
+          where: { id: token.sub },
+          select: { authVersion: true },
+        });
+
+        if (!currentUser) return null;
+        if (typeof token.authVersion === "number") {
+          if (currentUser.authVersion !== token.authVersion) return null;
+        } else {
+          if (currentUser.authVersion !== 0) return null;
+          token.authVersion = currentUser.authVersion;
+        }
       }
       return token;
     },

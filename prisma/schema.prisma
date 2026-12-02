@@ -45,6 +45,7 @@ model User {
   emailVerified DateTime?
   avatar        String?
   role          Role      @default(BUYER)
+  authVersion   Int       @default(0)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -58,6 +59,7 @@ model User {
   notifications Notification[]
   chatConversations ChatConversation[] @relation("ChatBuyer")
   sentMessages      ChatMessage[]
+  passwordResetToken PasswordResetToken?
 
   @@map("users")
 }
@@ -337,4 +339,26 @@ model ChatMessage {
   @@index([conversationId, createdAt])
   @@index([conversationId, readAt])
   @@map("chat_messages")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model PasswordResetRateLimit {
+  key             String   @id
+  count           Int      @default(0)
+  windowStartedAt DateTime @default(now())
+  expiresAt       DateTime
+
+  @@index([expiresAt])
+  @@map("password_reset_rate_limits")
 }

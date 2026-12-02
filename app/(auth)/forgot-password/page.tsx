@@ -1,20 +1,50 @@
-// app/(auth)/forgot-password/page.tsx
-//
-// PLACEHOLDER — fitur reset password via email belum kita bangun
-// (butuh integrasi pengiriman email, masuk ke tahap lanjutan nanti).
-// Untuk sekarang halaman ini sekadar supaya link "Lupa sandi?" tidak 404.
+import Link from "next/link";
+import { connection } from "next/server";
+import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm";
 
-export default function ForgotPasswordPage() {
+export default async function ForgotPasswordPage() {
+  await connection();
+  const enabled = process.env.PASSWORD_RESET_ENABLED === "true";
+
   return (
-    <div className="mx-auto max-w-sm px-4 py-16 text-center sm:px-6">
-      <h1 className="mb-2 text-2xl font-bold">Lupa Sandi</h1>
-      <p className="text-sm text-gray-500">
-        Fitur reset password lewat email masih dalam pengembangan. Untuk
-        sekarang, hubungi admin kalau kamu lupa sandi akunmu.
+    <div
+      className="mx-auto flex min-h-[calc(100vh-64px)] max-w-sm flex-col justify-center px-6 py-10"
+      style={{ background: "var(--canvas)" }}
+    >
+      <Link href="/" className="wordmark mb-8">
+        R.O.X.
+        <small>MARKETPLACE FASHION</small>
+      </Link>
+
+      <p className="font-display mb-1 text-[22px] font-extrabold">Lupa sandi?</p>
+      {enabled ? (
+        <>
+          <p className="mb-6 text-[12.5px]" style={{ color: "var(--gray)" }}>
+            Masukkan email akunmu. Jika terdaftar, kami akan mengirim tautan untuk
+            membuat sandi baru.
+          </p>
+          <ForgotPasswordForm />
+        </>
+      ) : (
+        <p
+          role="status"
+          className="mt-3 rounded border p-4 text-[13px]"
+          style={{
+            borderColor: "var(--line)",
+            background: "var(--paper)",
+            color: "var(--gray)",
+          }}
+        >
+          Fitur lupa sandi masih dalam tahap pengembangan dan belum dapat digunakan.
+          Pengiriman email reset akan diaktifkan setelah layanan email siap.
+        </p>
+      )}
+
+      <p className="mt-5 text-center text-[12.5px]" style={{ color: "var(--gray)" }}>
+        <Link href="/login" className="font-bold" style={{ color: "var(--ink)" }}>
+          Kembali ke halaman masuk
+        </Link>
       </p>
-      <a href="/login" className="mt-4 inline-block text-blue-600 hover:underline">
-        ← Kembali ke halaman login
-      </a>
     </div>
   );
 }

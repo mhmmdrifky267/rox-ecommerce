@@ -18,6 +18,7 @@ declare module "next-auth" {
   interface User {
     role: "BUYER" | "SELLER" | "ADMIN";
     sellerId?: string | null;
+    authVersion: number;
   }
 }
 
@@ -25,5 +26,6 @@ declare module "next-auth/jwt" {
   interface JWT {
     role: "BUYER" | "SELLER" | "ADMIN";
     sellerId: string | null;
+    authVersion: number;
   }
 }

@@ -20,6 +20,30 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Password reset setup
+
+Password reset emails are sent through [Resend](https://resend.com/). Configure
+these server-side environment variables before enabling the flow:
+
+```env
+PASSWORD_RESET_ENABLED=false
+RESEND_API_KEY=re_...
+EMAIL_FROM="R.O.X. <no-reply@your-verified-domain.com>"
+NEXTAUTH_URL=https://your-app-domain.com
+```
+
+The reset flow remains disabled unless `PASSWORD_RESET_ENABLED=true`. Enable it
+only after verifying the sender domain in Resend and keep `RESEND_API_KEY`
+private. Apply the password-reset database migration before deploying:
+
+```bash
+pnpm prisma migrate deploy
+```
+
+In production, configure the trusted reverse proxy to overwrite
+`X-Forwarded-For`/`X-Real-IP`; the reset endpoint uses these headers for IP rate
+limits.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
